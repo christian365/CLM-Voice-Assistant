@@ -19,7 +19,7 @@ jobs:
           sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" >/dev/null 2>&1 || true
       - run: |
           npm install
-          npm install @capacitor-community/text-to-speech
+          if [ -d "android" ]; then rm -rf android; fi
           npx cap add android
           npx cap sync android
       - name: Inject Mic + Internet permissions
