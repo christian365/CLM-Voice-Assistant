@@ -8,7 +8,7 @@
 :root{--bg:#050d1a;--panel:#0a1628;--cyan:#22d3ee;--blue:#3b82f6;--text:#cfe9f5;--muted:#5b7a94}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:radial-gradient(circle at 50% 0%,#0a1f38,var(--bg) 60%);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;padding:14px;gap:12px}
-header{display:flex;justify-content:space-between}
+header{display:flex;justify-content:space-between;align-items:center}
 .brand{font-weight:800;letter-spacing:2px;color:var(--cyan);font-size:22px}
 .sub{color:var(--muted);letter-spacing:4px;font-size:11px}
 .clock{text-align:right;font-family:monospace}
@@ -46,6 +46,11 @@ details{color:var(--muted);font-size:12px;letter-spacing:2px}
 .send{width:46px;height:46px;border-radius:50%;border:none;background:var(--blue);color:#fff;font-size:18px}
 .mic{width:52px;height:52px;border-radius:50%;border:2px solid var(--cyan);background:rgba(34,211,238,.12);font-size:20px;box-shadow:0 0 18px rgba(34,211,238,.35)}
 .mic.on{background:rgba(248,113,113,.25);border-color:#f87171}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:100}
+.modal.show{display:flex}
+.modal-content{background:var(--panel);padding:20px;border-radius:12px;width:90%;max-width:400px;border:1px solid var(--cyan)}
+.modal-content input{width:100%;background:var(--bg);border:1px solid var(--muted);color:var(--text);padding:10px;border-radius:8px;margin:10px 0}
+.modal-content button{background:var(--cyan);color:#000;border:none;padding:10px 20px;border-radius:8px;font-weight:bold}
 </style>
 </head>
 <body>
@@ -59,8 +64,8 @@ details{color:var(--muted);font-size:12px;letter-spacing:2px}
 </div>
 <div class="chat" id="chat"></div>
 <div class="row">
-<button class="btn" id="testBtn">TEST VOICE</button>
-<label class="chk"><input type="checkbox" id="voiceChk" checked> VOICE</label>
+<button class="btn" id="testBtn">🔊 FORCE VOICE TEST</button>
+<button class="btn" id="settingsBtn">⚙️ API KEY</button>
 </div>
 <details><summary>▸ VOICE SETTINGS</summary>
 <div class="settings">
@@ -74,47 +79,102 @@ details{color:var(--muted);font-size:12px;letter-spacing:2px}
 <button class="send" id="sendBtn">➤</button>
 <button class="mic" id="micBtn">🎙</button>
 </div>
+
+<div class="modal" id="keyModal">
+<div class="modal-content">
+<h3 style="color:var(--cyan);margin-bottom:10px">OpenRouter API Key</h3>
+<p style="font-size:12px;color:var(--muted);margin-bottom:10px">Paste your key (sk-or-...) to enable AI. It saves only on this device.</p>
+<input type="text" id="keyInput" placeholder="sk-or-...">
+<button id="saveKeyBtn">SAVE</button>
+<button id="closeKeyBtn" style="background:transparent;color:var(--muted);margin-left:10px">CANCEL</button>
+</div>
+</div>
+
 <script>
-const API_KEY="YOUR_OPENROUTER_KEY";
+let API_KEY = localStorage.getItem('clm_api_key') || '';
 const $=s=>document.querySelector(s),chat=$('#chat'),body=document.body;
 function setStatus(s){$('#status').textContent=s}
 setInterval(()=>{const n=new Date();$('#clockT').textContent=n.toLocaleTimeString('en-GB');$('#clockD').textContent=n.toLocaleDateString('en-GB',{weekday:'short',month:'short',day:'2-digit'}).toUpperCase()},1000);
 function addMsg(w,t){const d=document.createElement('div');d.className='msg '+w;d.innerHTML='<div class="who">'+(w==='c'?'CLM':'YOU')+'</div><div class="txt"></div>';d.querySelector('.txt').textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+
+// --- VOICE ENGINE ---
 let voices=[],gender='MALE',voiceOn=true;
-function loadV(){voices=speechSynthesis.getVoices()}
+function loadV(){voices=speechSynthesis.getVoices(); if(voices.length===0) addMsg('c','⚠️ No voices found. Check Settings > Accessibility > Text-to-Speech.');}
 if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV}
-function pickVoice(){if(!voices.length)loadV();const en=voices.filter(v=>/en/i.test(v.lang));const m=en.find(v=>/male|david|mark|james|george|richard/i.test(v.name));const f=en.find(v=>/female|zira|samantha|aria|jenny|google uk english female/i.test(v.name));return(gender==='MALE'?m:f)||en[0]||voices[0]||null}
-function say(t){if(!voiceOn||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=pickVoice();if(v)u.voice=v;u.pitch=parseFloat($('#pitch').value);u.rate=parseFloat($('#rate').value);u.onstart=()=>{body.classList.add('speaking');setStatus('SPEAKING')};u.onend=u.onerror=()=>{body.classList.remove('speaking');setStatus('STANDBY')};speechSynthesis.speak(u)}catch(e){}}
+function pickVoice(){
+  if(voices.length===0) loadV();
+  const en=voices.filter(v=>/en/i.test(v.lang));
+  const m=en.find(v=>/male|david|mark|james|george|richard/i.test(v.name));
+  const f=en.find(v=>/female|zira|samantha|aria|jenny|google uk english female/i.test(v.name));
+  return (gender==='MALE'?m:f)||en[0]||voices[0]||null;
+}
+function say(t){
+  if(!('speechSynthesis' in window)){addMsg('c','❌ TTS not supported.');return;}
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);
+    const v=pickVoice();
+    if(v) u.voice=v;
+    u.pitch=parseFloat($('#pitch').value);
+    u.rate=parseFloat($('#rate').value);
+    u.onstart=()=>{body.classList.add('speaking');setStatus('SPEAKING')};
+    u.onend=()=>{body.classList.remove('speaking');setStatus('STANDBY')};
+    u.onerror=(e)=>{addMsg('c','❌ Voice Error: '+e.error);body.classList.remove('speaking');setStatus('STANDBY')};
+    speechSynthesis.speak(u);
+  }catch(e){addMsg('c','❌ TTS Crash: '+e.message);}
+}
+
+// --- AI BRAIN ---
 function offline(t){const s=t.toLowerCase();const n=new Date();
 if(/time/.test(s))return 'It is '+n.toLocaleTimeString('en-GB')+'.';
 if(/date|day/.test(s))return 'Today is '+n.toDateString()+'.';
 if(/hello|hi |hey/.test(s))return 'Good day, sir. CLM online. What do you need?';
-if(/who are you/.test(s))return 'I am CLM, your offline-first voice assistant by CLM Innovations.';
-if(/help/.test(s))return 'Ask me the time, the date, or add an API key to unlock Qwen AI.';
-return 'Offline mode: I can answer time, date, and help. Add an API key for full AI conversation.'}
-async function askAI(t){if(!API_KEY||API_KEY==='YOUR_OPENROUTER_KEY')return offline(t);
-setStatus('THINKING');body.classList.add('thinking');
-try{const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+API_KEY,'Content-Type':'application/json','HTTP-Referer':'https://clminnovations.com','X-Title':'CLM Voice Assistant'},body:JSON.stringify({model:'qwen/qwen-2.5-7b-instruct:free',messages:[{role:'system',content:'You are CLM, a concise, professional medical and technical voice assistant built by CLM Innovations. Answer in under 50 words, plain text, no markdown.'},{role:'user',content:t}]})});
-const j=await r.json();const out=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-return out||offline(t)}catch(e){return 'AI link error. Running offline: '+offline(t)}
-finally{body.classList.remove('thinking')}}
-async function handle(t){addMsg('u',t);const r=await askAI(t);addMsg('c',r);say(r)}
+if(/who are you/.test(s))return 'I am CLM, your offline-first voice assistant.';
+return 'Offline mode: I can answer time, date, and help. Add an API key in ⚙️ Settings for full AI.'}
+
+async function askAI(t){
+  if(!API_KEY){return offline(t);}
+  setStatus('THINKING');body.classList.add('thinking');
+  try{
+    const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{
+      method:'POST',
+      headers:{'Authorization':'Bearer '+API_KEY,'Content-Type':'application/json','HTTP-Referer':'https://clminnovations.com','X-Title':'CLM Voice Assistant'},
+      body:JSON.stringify({model:'qwen/qwen-2.5-7b-instruct:free',messages:[{role:'system',content:'You are CLM, a concise medical/technical assistant. Answer in under 50 words, plain text.'},{role:'user',content:t}]})
+    });
+    const j=await r.json();
+    if(j.error){return 'API Error: '+j.error.message;}
+    const out=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    return out||'AI returned empty. Try again.';
+  }catch(e){return 'Network error. Running offline: '+offline(t);}
+  finally{body.classList.remove('thinking');}
+}
+
+async function handle(t){addMsg('u',t);const r=await askAI(t);addMsg('c',r);say(r);}
+
+// --- MIC INPUT ---
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
-function listen(){if(!SR){addMsg('c','Voice input unsupported in this WebView.');return}
-if(rec){rec.stop();return}
-rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=false;
-body.classList.add('listening');setStatus('LISTENING');$('#micBtn').classList.add('on');
-rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;$('#input').value=s};
-rec.onend=()=>{rec=null;body.classList.remove('listening');setStatus('STANDBY');$('#micBtn').classList.remove('on');const v=$('#input').value.trim();if(v){$('#input').value='';handle(v)}};
-rec.onerror=()=>{rec=null;body.classList.remove('listening');setStatus('STANDBY');$('#micBtn').classList.remove('on')};
-rec.start()}
+function listen(){
+  if(!SR){addMsg('c','❌ Speech Recognition not supported.');return;}
+  if(rec){rec.stop();return;}
+  rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=false;
+  body.classList.add('listening');setStatus('LISTENING');$('#micBtn').classList.add('on');
+  rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;$('#input').value=s};
+  rec.onend=()=>{rec=null;body.classList.remove('listening');setStatus('STANDBY');$('#micBtn').classList.remove('on');const v=$('#input').value.trim();if(v){$('#input').value='';handle(v)}};
+  rec.onerror=(e)=>{addMsg('c','❌ Mic Error: '+e.error);rec=null;body.classList.remove('listening');setStatus('STANDBY');$('#micBtn').classList.remove('on')};
+  rec.start();
+}
+
+// --- UI BINDINGS ---
 $('#micBtn').onclick=listen;
 $('#sendBtn').onclick=()=>{const v=$('#input').value.trim();if(v){$('#input').value='';handle(v)}};
 $('#testBtn').onclick=()=>say('Voice systems online, sir. CLM is working perfectly.');
-$('#voiceChk').onchange=e=>voiceOn=e.target.checked;
+$('#settingsBtn').onclick=()=>{$('#keyModal').classList.add('show');$('#keyInput').value=API_KEY;};
+$('#saveKeyBtn').onclick=()=>{API_KEY=$('#keyInput').value.trim();localStorage.setItem('clm_api_key',API_KEY);$('#keyModal').classList.remove('show');addMsg('c','✅ API Key saved. AI is now active.');};
+$('#closeKeyBtn').onclick=()=>$('#keyModal').classList.remove('show');
 $('#mBtn').onclick=()=>{gender='MALE';$('#mBtn').classList.add('on');$('#fBtn').classList.remove('on');say('Male voice selected.')};
 $('#fBtn').onclick=()=>{gender='FEMALE';$('#fBtn').classList.add('on');$('#mBtn').classList.remove('on');say('Female voice selected.')};
-addMsg('c','Good day, sir. CLM online and ready. Tap the microphone and speak, or type a request.');
+
+addMsg('c','Good day, sir. CLM online. Tap ⚙️ to add your API key, or tap 🎙 to speak.');
 </script>
 </body>
 </html>
