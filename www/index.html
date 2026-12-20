@@ -99,7 +99,7 @@ let gender='MALE',voiceOn=true,ttsReady=false;
 async function initTTS(){
   try{
     if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.TextToSpeech){
-      const voices = await Capacitor.Plugins.TextToSpeech.getVoices();
+      const voices = await Capacitor.Plugins.TextToSpeech.getSupportedVoices();
       ttsReady = voices && voices.voices && voices.voices.length > 0;
       if(!ttsReady) addMsg('c','⚠️ No voices installed. Settings > Accessibility > TTS > Install voice data.');
     } else {
