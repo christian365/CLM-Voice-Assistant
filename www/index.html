@@ -1,168 +1,120 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CLM Voice Assistant</title>
-<meta name="claude:search" content="A Jarvis-style voice assistant called CLM, pronounced cream. Tap the glowing arc-reactor button to speak, and an AI replies in text and a spoken voice. Dark blue sci-fi HUD with a rotating orb, status readouts and a chat log. Also known as a voice AI assistant or talking chatbot.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap">
 <style>
-:root{--bg:#020b17;--panel:#06182b;--line:#0f4a6e;--c:#35d0ff;--c2:#9fefff;--txt:#cfefff;--dim:#6b97b3;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:inherit}
-html,body{height:100%;margin:0}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{background:radial-gradient(ellipse at 50% 30%,#06243f 0%,var(--bg) 70%);color:var(--txt);font-family:"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(53,208,255,.035) 0 1px,transparent 1px 3px);pointer-events:none}
-body[data-s=listening]{--c:#4dffb8;--c2:#c8ffe9}
-body[data-s=thinking]{--c:#ffb84d;--c2:#ffe2b0}
-body[data-s=speaking]{--c:#6aa8ff;--c2:#d6e6ff}
-.hud{font-family:Orbitron,"Segoe UI",system-ui,sans-serif;letter-spacing:.14em}
-header{display:flex;justify-content:space-between;align-items:flex-end;padding:12px 16px 8px;border-bottom:1px solid var(--line);font-size:11px;color:var(--dim)}
-header h1{margin:0;font-size:15px;color:var(--c);text-shadow:0 0 10px var(--c)}
-#clock{font-size:15px;color:var(--c2)}
-#date{display:block;text-align:right;font-size:9px}
-.core{display:flex;flex-direction:column;align-items:center;padding:10px 0 4px}
-.orb{width:min(46vw,200px);aspect-ratio:1;filter:drop-shadow(0 0 14px var(--c))}
-.orb svg{width:100%;height:100%;overflow:visible}
-.r{transform-origin:100px 100px;fill:none;stroke:var(--c)}
-.r1{animation:spin 14s linear infinite;stroke-dasharray:6 8;stroke-width:2}
-.r2{animation:spin 9s linear infinite reverse;stroke-dasharray:60 18 12 18;stroke-width:3}
-.r3{animation:spin 22s linear infinite;stroke-dasharray:2 5;stroke-width:1.5}
-.tri{transform-origin:100px 100px;animation:spin 6s linear infinite reverse;fill:none;stroke:var(--c2);stroke-width:1.5}
-.cr{fill:var(--c);opacity:.9;transform-origin:100px 100px;animation:pulse 3s ease-in-out infinite}
-[data-s=listening] .cr,[data-s=speaking] .cr{animation-duration:.8s}
-[data-s=thinking] .r1,[data-s=thinking] .r2{animation-duration:2.5s}
+:root{--bg:#050d1a;--panel:#0a1628;--cyan:#22d3ee;--blue:#3b82f6;--text:#cfe9f5;--muted:#5b7a94}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 50% 0%,#0a1f38,var(--bg) 60%);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;padding:14px;gap:12px}
+header{display:flex;justify-content:space-between}
+.brand{font-weight:800;letter-spacing:2px;color:var(--cyan);font-size:22px}
+.sub{color:var(--muted);letter-spacing:4px;font-size:11px}
+.clock{text-align:right;font-family:monospace}
+.clock .t{font-size:20px;color:var(--cyan)}
+.clock .d{font-size:10px;color:var(--muted);letter-spacing:2px}
+.orb-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.orb{position:relative;width:150px;height:150px;display:grid;place-items:center}
+.ring{position:absolute;inset:0;border:2px dashed var(--cyan);border-radius:50%;opacity:.5;animation:spin 14s linear infinite}
+.r2{inset:14px;border-style:dotted;animation:spin 9s linear infinite reverse;opacity:.7}
+.r3{inset:30px;border:1px solid rgba(34,211,238,.25);animation:none}
+.tri{width:0;height:0;border-left:44px solid var(--cyan);border-top:28px solid transparent;border-bottom:28px solid transparent;filter:drop-shadow(0 0 12px rgba(34,211,238,.6))}
+.core{position:absolute;width:34px;height:34px;border-radius:50%;background:var(--cyan);box-shadow:0 0 24px var(--cyan)}
+body.listening .ring{animation-duration:3s}
+body.listening .core{background:#f87171;box-shadow:0 0 24px #f87171}
+body.thinking .core{background:var(--blue);box-shadow:0 0 24px var(--blue)}
+body.speaking .core{background:#4ade80;box-shadow:0 0 24px #4ade80}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{50%{transform:scale(1.25);opacity:.6}}
-#st{margin-top:8px;font-size:12px;color:var(--c);text-shadow:0 0 8px var(--c)}
-#log{flex:1;overflow-y:auto;margin:6px 12px;padding:10px;border:1px solid var(--line);border-radius:6px;background:rgba(6,24,43,.7);display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45}
-.m b{display:block;font:700 9px Orbitron,sans-serif;letter-spacing:.18em;margin-bottom:2px;color:var(--dim)}
-.m.j b{color:var(--c)}
-.m.u span{color:var(--c2)}
-.bar{display:flex;gap:8px;align-items:center;padding:6px 12px 10px}
-#tx{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:22px;padding:12px 16px;font-size:16px;outline:none}
-#tx:focus{border-color:var(--c)}
-button{cursor:pointer;color:var(--c);background:var(--panel);border:1px solid var(--c);border-radius:50%;width:44px;height:44px;font-size:18px}
-#mic{width:60px;height:60px;box-shadow:0 0 16px var(--c);font-size:24px}
-[data-s=listening] #mic{background:var(--c);color:#02121f}
-.opt{display:flex;justify-content:space-between;padding:0 16px 6px;font-size:11px;color:var(--dim)}
-.opt label{display:flex;gap:6px;align-items:center}
-.vs{padding:0 16px 6px;font-size:10px;color:var(--dim)}.vs summary{cursor:pointer;padding:4px 0}.vs select{width:100%;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0;font-size:14px}.vs label{display:flex;gap:10px;align-items:center;margin:4px 0}.vs input[type=range]{flex:1}.g{display:flex;gap:8px}.pill{width:auto;height:32px;border-radius:16px;font-size:11px;padding:0 14px}.pill.on{background:var(--c);color:#02121f}
+#status{letter-spacing:6px;font-size:13px;color:var(--cyan)}
+.chat{flex:1;background:rgba(10,22,40,.7);border:1px solid rgba(34,211,238,.25);border-radius:14px;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;min-height:200px}
+.msg .who{font-size:10px;letter-spacing:3px;color:var(--muted)}
+.msg.c .who{color:var(--cyan)}
+.msg .txt{font-size:15px;line-height:1.45}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.btn{background:transparent;border:1px solid var(--cyan);color:var(--cyan);padding:8px 14px;border-radius:20px;font-size:12px;letter-spacing:2px}
+.chk{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;letter-spacing:2px}
+details{color:var(--muted);font-size:12px;letter-spacing:2px}
+.settings{display:flex;flex-direction:column;gap:10px;padding:10px 4px}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;background:var(--panel);border:1px solid rgba(34,211,238,.3);color:var(--text);padding:8px;border-radius:8px}
+.seg button.on{background:var(--cyan);color:#04121f;font-weight:700}
+.slider{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:2px;color:var(--muted)}
+.slider input{flex:1;accent-color:var(--cyan)}
+.inputbar{display:flex;gap:10px}
+.inputbar input[type=text]{flex:1;background:rgba(10,22,40,.8);border:1px solid rgba(34,211,238,.3);border-radius:24px;padding:12px 16px;color:var(--text);font-size:15px;outline:none}
+.send{width:46px;height:46px;border-radius:50%;border:none;background:var(--blue);color:#fff;font-size:18px}
+.mic{width:52px;height:52px;border-radius:50%;border:2px solid var(--cyan);background:rgba(34,211,238,.12);font-size:20px;box-shadow:0 0 18px rgba(34,211,238,.35)}
+.mic.on{background:rgba(248,113,113,.25);border-color:#f87171}
 </style>
 </head>
-<body data-s="standby">
-<header class="hud"><div><h1>CLM</h1>VOICE INTERFACE</div><div><span id="clock">--:--:--</span><span id="date"></span></div></header>
-<div class="core">
-<div class="orb"><svg viewBox="0 0 200 200" aria-hidden="true">
-<circle class="r r1" cx="100" cy="100" r="92"/>
-<circle class="r r2" cx="100" cy="100" r="76"/>
-<circle class="r r3" cx="100" cy="100" r="60"/>
-<polygon class="tri" points="100,52 141,124 59,124"/>
-<circle class="cr" cx="100" cy="100" r="16"/>
-</svg></div>
-<div id="st" class="hud">STANDBY</div>
+<body>
+<header>
+<div><div class="brand">CLM</div><div class="sub">VOICE INTERFACE</div></div>
+<div class="clock"><div class="t" id="clockT">--:--:--</div><div class="d" id="clockD">STANDBY</div></div>
+</header>
+<div class="orb-wrap">
+<div class="orb"><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="tri"></div><div class="core"></div></div>
+<div id="status">STANDBY</div>
 </div>
-<div id="log" aria-live="polite"></div>
-<div class="opt hud"><button id="tv" style="width:auto;height:30px;border-radius:15px;font-size:11px;padding:0 12px">TEST VOICE</button><label><input type="checkbox" id="vo" checked> VOICE</label></div>
-<details class="vs hud"><summary>VOICE SETTINGS</summary>
-<div class="g"><button id="gm" class="pill on">MALE</button><button id="gf" class="pill">FEMALE</button></div>
-<select id="vsel" aria-label="Voice"></select>
-<label>PITCH <input type="range" id="pt" min=".5" max="1.5" step=".05" value=".85"></label>
-<label>SPEED <input type="range" id="rt" min=".7" max="1.3" step=".05" value="1"></label>
+<div class="chat" id="chat"></div>
+<div class="row">
+<button class="btn" id="testBtn">TEST VOICE</button>
+<label class="chk"><input type="checkbox" id="voiceChk" checked> VOICE</label>
+</div>
+<details><summary>▸ VOICE SETTINGS</summary>
+<div class="settings">
+<div class="seg"><button id="mBtn" class="on">MALE</button><button id="fBtn">FEMALE</button></div>
+<div class="slider">PITCH<input type="range" id="pitch" min="0.5" max="2" step="0.1" value="1"></div>
+<div class="slider">SPEED<input type="range" id="rate" min="0.5" max="2" step="0.1" value="1"></div>
+</div>
 </details>
-<div class="bar">
-<input id="tx" placeholder="Type or tap the mic…" autocomplete="off">
-<button id="send" aria-label="Send">➤</button>
-<button id="mic" aria-label="Speak">🎙</button>
+<div class="inputbar">
+<input type="text" id="input" placeholder="Type or tap the mic...">
+<button class="send" id="sendBtn">➤</button>
+<button class="mic" id="micBtn">🎙</button>
 </div>
 <script>
-const $=id=>document.getElementById(id);
-const SYS="You are CLM, pronounced cream, a calm, witty British AI assistant in a voice interface. Always write your name as CLM. Address the user as sir now and then. Your replies are spoken aloud, so keep them under three sentences, in plain text with no markdown or lists unless asked. Be honest and accurate. You can only converse: never claim to control devices, apps or the internet.";
-let state="standby",hist=[],sample=null,dict=null,rec=null,buf="",busy=false;
-const LBL={standby:"STANDBY",listening:"LISTENING",thinking:"PROCESSING",speaking:"RESPONDING"};
-function setState(s){state=s;document.body.dataset.s=s;$("st").textContent=LBL[s]}
-function add(who,text){const d=document.createElement("div");d.className="m "+who;const b=document.createElement("b");b.textContent=who==="u"?"YOU":"CLM";const p=document.createElement("span");p.textContent=text;d.append(b,p);$("log").append(d);$("log").scrollTop=1e9;return p}
-function tick(){const n=new Date();$("clock").textContent=n.toLocaleTimeString([], {hour12:false});$("date").textContent=n.toLocaleDateString([], {weekday:"short",day:"numeric",month:"short"}).toUpperCase()}
-tick();setInterval(tick,1000);
-add("j","Good day, sir. CLM online and ready. Tap the microphone and speak, or type a request.");
-function speak(t){
-  if(!("speechSynthesis" in window)){add("j","Spoken replies aren’t supported in this view. Try opening the page in Chrome.");setState("standby");return}
-  if(!$("vo").checked){setState("standby");return}
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t.replace(/[*_#`]/g,"").replace(/\bCLM\b/gi,"cream"));
-  const v=pickVoice();
-  if(v)u.voice=v;
-  u.rate=+$("rt").value;u.pitch=+$("pt").value;
-  u.onstart=()=>setState("speaking");
-  u.onend=u.onerror=()=>setState("standby");
-  speechSynthesis.speak(u);
-}
-async function ask(t){
-  t=(t||"").trim();
-  if(!t||busy)return;
-  busy=true;$("tx").value="";
-  add("u",t);hist.push({role:"user",content:t});
-  setState("thinking");
-  const out=add("j","…");
-  try{
-    if(!sample&&window.claude)sample=await claude.use("sample");
-    if(!sample)throw {message:"The AI link is unavailable in this view. Open the page from your Claude account."};
-    const prompt=SYS+"\n\nConversation so far:\n"+hist.slice(-12).map(m=>(m.role==="user"?"User: ":"CLM: ")+m.content).join("\n")+"\n\nReply as CLM.";
-    const r=await sample(prompt,{cache:false,onText:({text})=>{out.textContent=text}});
-    const a=(r.text||"").trim()||"I have nothing to report, sir.";
-    out.textContent=a;hist.push({role:"assistant",content:a});
-    speak(a);
-  }catch(e){
-    out.textContent="Systems fault: "+((e&&e.message)||"request failed");
-    setState("standby");
-  }
-  busy=false;
-}
-function done(){const t=(buf||$("tx").value).trim();buf="";$("tx").value="";setState("standby");ask(t)}
-function stopL(){if(dict)dict.stop().catch(()=>done());else if(rec)rec.stop();else done()}
-function fail(e){setState("standby");add("j","The microphone is unavailable here ("+((e&&(e.code||e.error||e.message))||"blocked")+"). Open the page in Chrome and allow the microphone, or type your request instead.")}
-(async()=>{
-  try{
-    if(window.claude){
-      dict=await claude.use("dictation");
-      if(dict){
-        dict.onPartial(({text})=>{if(state==="listening")$("tx").value=(buf+" "+text).trim()});
-        dict.onFinal(({text})=>{buf=(buf+" "+text).trim();$("tx").value=buf});
-        dict.onState(({state:s})=>{if(s==="idle"&&state==="listening")done()});
-      }
-      sample=await claude.use("sample");
-    }
-  }catch(e){}
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!dict&&SR){
-    rec=new SR();rec.lang="en-US";rec.interimResults=true;
-    rec.onresult=e=>{let s="";for(const r of e.results)s+=r[0].transcript;buf=s;$("tx").value=s};
-    rec.onend=()=>{if(state==="listening")done()};
-    rec.onerror=e=>{if(state==="listening")fail(e)};
-  }
-})();
-$("mic").onclick=()=>{
-  if(state==="listening"){stopL();return}
-  if(!dict&&!rec){fail();return}
-  if("speechSynthesis" in window)speechSynthesis.cancel();
-  buf="";$("tx").value="";setState("listening");
-  try{
-    if(dict)dict.start().catch(fail);else rec.start();
-  }catch(e){fail()}
-};
-$("send").onclick=()=>ask($("tx").value);
-$("tv").onclick=()=>{$("vo").checked=true;speak("CLM online. Voice check, one, two.")};
-$("tx").onkeydown=e=>{if(e.key==="Enter")ask($("tx").value)};
-let gender="m";
-const isF=v=>/female|zira|samantha|susan|hazel|libby|sonia|serena|karen|moira|victoria|aria|jenny|-x-(gba|gbc|fis|tpc|tpf|iog|sfg)/i.test(v.name+" "+v.voiceURI);
-function voices(){return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}
-function fillVoices(){const s=$("vsel"),cur=s.value;s.textContent="";for(const v of voices()){const o=document.createElement("option");o.value=v.voiceURI;o.textContent=v.name+" ("+v.lang+")";s.append(o)}if(cur)s.value=cur}
-function pickVoice(){const vs=voices();return vs.find(v=>v.voiceURI===$("vsel").value)||vs[0]}
-function setGender(g){gender=g;$("gm").classList.toggle("on",g==="m");$("gf").classList.toggle("on",g==="f");const c=voices().filter(v=>isF(v)===(g==="f"));const v=c.find(v=>/en-GB/i.test(v.lang))||c[0];if(v)$("vsel").value=v.voiceURI;$("pt").value=g==="m"?.85:1.05}
-if("speechSynthesis" in window){speechSynthesis.onvoiceschanged=()=>{const had=$("vsel").value;fillVoices();if(!had)setGender(gender)};fillVoices();setGender("m")}
-$("gm").onclick=()=>{setGender("m");speak("Male voice selected.")};
-$("gf").onclick=()=>{setGender("f");speak("Female voice selected.")};
-$("vsel").onchange=()=>speak("CLM online. Voice check.");
+const API_KEY="YOUR_OPENROUTER_KEY";
+const $=s=>document.querySelector(s),chat=$('#chat'),body=document.body;
+function setStatus(s){$('#status').textContent=s}
+setInterval(()=>{const n=new Date();$('#clockT').textContent=n.toLocaleTimeString('en-GB');$('#clockD').textContent=n.toLocaleDateString('en-GB',{weekday:'short',month:'short',day:'2-digit'}).toUpperCase()},1000);
+function addMsg(w,t){const d=document.createElement('div');d.className='msg '+w;d.innerHTML='<div class="who">'+(w==='c'?'CLM':'YOU')+'</div><div class="txt"></div>';d.querySelector('.txt').textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+let voices=[],gender='MALE',voiceOn=true;
+function loadV(){voices=speechSynthesis.getVoices()}
+if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV}
+function pickVoice(){if(!voices.length)loadV();const en=voices.filter(v=>/en/i.test(v.lang));const m=en.find(v=>/male|david|mark|james|george|richard/i.test(v.name));const f=en.find(v=>/female|zira|samantha|aria|jenny|google uk english female/i.test(v.name));return(gender==='MALE'?m:f)||en[0]||voices[0]||null}
+function say(t){if(!voiceOn||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=pickVoice();if(v)u.voice=v;u.pitch=parseFloat($('#pitch').value);u.rate=parseFloat($('#rate').value);u.onstart=()=>{body.classList.add('speaking');setStatus('SPEAKING')};u.onend=u.onerror=()=>{body.classList.remove('speaking');setStatus('STANDBY')};speechSynthesis.speak(u)}catch(e){}}
+function offline(t){const s=t.toLowerCase();const n=new Date();
+if(/time/.test(s))return 'It is '+n.toLocaleTimeString('en-GB')+'.';
+if(/date|day/.test(s))return 'Today is '+n.toDateString()+'.';
+if(/hello|hi |hey/.test(s))return 'Good day, sir. CLM online. What do you need?';
+if(/who are you/.test(s))return 'I am CLM, your offline-first voice assistant by CLM Innovations.';
+if(/help/.test(s))return 'Ask me the time, the date, or add an API key to unlock Qwen AI.';
+return 'Offline mode: I can answer time, date, and help. Add an API key for full AI conversation.'}
+async function askAI(t){if(!API_KEY||API_KEY==='YOUR_OPENROUTER_KEY')return offline(t);
+setStatus('THINKING');body.classList.add('thinking');
+try{const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+API_KEY,'Content-Type':'application/json','HTTP-Referer':'https://clminnovations.com','X-Title':'CLM Voice Assistant'},body:JSON.stringify({model:'qwen/qwen-2.5-7b-instruct:free',messages:[{role:'system',content:'You are CLM, a concise, professional medical and technical voice assistant built by CLM Innovations. Answer in under 50 words, plain text, no markdown.'},{role:'user',content:t}]})});
+const j=await r.json();const out=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+return out||offline(t)}catch(e){return 'AI link error. Running offline: '+offline(t)}
+finally{body.classList.remove('thinking')}}
+async function handle(t){addMsg('u',t);const r=await askAI(t);addMsg('c',r);say(r)}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function listen(){if(!SR){addMsg('c','Voice input unsupported in this WebView.');return}
+if(rec){rec.stop();return}
+rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=false;
+body.classList.add('listening');setStatus('LISTENING');$('#micBtn').classList.add('on');
+rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;$('#input').value=s};
+rec.onend=()=>{rec=null;body.classList.remove('listening');setStatus('STANDBY');$('#micBtn').classList.remove('on');const v=$('#input').value.trim();if(v){$('#input').value='';handle(v)}};
+rec.onerror=()=>{rec=null;body.classList.remove('listening');setStatus('STANDBY');$('#micBtn').classList.remove('on')};
+rec.start()}
+$('#micBtn').onclick=listen;
+$('#sendBtn').onclick=()=>{const v=$('#input').value.trim();if(v){$('#input').value='';handle(v)}};
+$('#testBtn').onclick=()=>say('Voice systems online, sir. CLM is working perfectly.');
+$('#voiceChk').onchange=e=>voiceOn=e.target.checked;
+$('#mBtn').onclick=()=>{gender='MALE';$('#mBtn').classList.add('on');$('#fBtn').classList.remove('on');say('Male voice selected.')};
+$('#fBtn').onclick=()=>{gender='FEMALE';$('#fBtn').classList.add('on');$('#mBtn').classList.remove('on');say('Female voice selected.')};
+addMsg('c','Good day, sir. CLM online and ready. Tap the microphone and speak, or type a request.');
 </script>
 </body>
 </html>
