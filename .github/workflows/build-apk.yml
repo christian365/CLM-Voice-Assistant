@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-java@v5
         with: { java-version: '17', distribution: 'temurin' }
       - uses: actions/setup-node@v4
-        with: { node-version: '18' }
+        with: { node-version: '24' }
       - name: Ensure Android SDK
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
