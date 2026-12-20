@@ -25,7 +25,12 @@ jobs:
         run: |
           M=android/app/src/main/AndroidManifest.xml
           grep -q RECORD_AUDIO "$M" || sed -i 's|<application|<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.INTERNET" />\n    <application|' "$M"
-          grep RECORD_AUDIO "$M"
+      - name: Inject API key from secret
+        env:
+          KEY: ${{ secrets.OPENROUTER_KEY }}
+        run: |
+          sed -i "s/YOUR_OPENROUTER_KEY/$KEY/" www/index.html
+          grep -c "sk-or-" www/index.html
       - run: |
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
