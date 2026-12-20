@@ -19,18 +19,13 @@ jobs:
           sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" >/dev/null 2>&1 || true
       - run: |
           npm install
+          npm install @capacitor-community/text-to-speech
           npx cap add android
           npx cap sync android
       - name: Inject Mic + Internet permissions
         run: |
           M=android/app/src/main/AndroidManifest.xml
           grep -q RECORD_AUDIO "$M" || sed -i 's|<application|<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.INTERNET" />\n    <application|' "$M"
-      - name: Inject API key from secret
-        env:
-          KEY: ${{ secrets.OPENROUTER_KEY }}
-        run: |
-          sed -i "s/YOUR_OPENROUTER_KEY/$KEY/" www/index.html
-          grep -c "sk-or-" www/index.html
       - run: |
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
