@@ -1,763 +1,168 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLM Innovations — Clinical Insight Meets Offline-First Software</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            navy: {
-              950: '#071124',
-              900: '#0c1b33',
-              800: '#122647',
-              700: '#1a3560',
-            },
-            pulseCyan: '#00d4c8',
-            cobalt: '#1b75ff',
-          },
-        },
-      },
-    };
-  </script>
-  <style>
-    :root {
-      --bg-base: #071124;
-      --bg-elevated: #0c1b33;
-      --accent-cyan: #00d4c8;
-      --accent-cobalt: #1b75ff;
-    }
-    html { scroll-behavior: smooth; background-color: #071124; color: #f8fafc; }
-    .pulse-gradient {
-      background: linear-gradient(135deg, #00d4c8 0%, #1b75ff 100%);
-    }
-    .pulse-text {
-      background: linear-gradient(90deg, #00d4c8 0%, #60a5fa 55%, #1b75ff 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .glass-card {
-      background: rgba(12, 27, 51, 0.78);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-    }
-    .grid-bg {
-      background-image:
-        radial-gradient(circle at 20% 15%, rgba(0, 212, 200, 0.12), transparent 40%),
-        radial-gradient(circle at 82% 20%, rgba(27, 117, 255, 0.14), transparent 42%),
-        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CLM Voice Assistant</title>
+<meta name="claude:search" content="A Jarvis-style voice assistant called CLM, pronounced cream. Tap the glowing arc-reactor button to speak, and an AI replies in text and a spoken voice. Dark blue sci-fi HUD with a rotating orb, status readouts and a chat log. Also known as a voice AI assistant or talking chatbot.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap">
+<style>
+:root{--bg:#020b17;--panel:#06182b;--line:#0f4a6e;--c:#35d0ff;--c2:#9fefff;--txt:#cfefff;--dim:#6b97b3;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:radial-gradient(ellipse at 50% 30%,#06243f 0%,var(--bg) 70%);color:var(--txt);font-family:"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(53,208,255,.035) 0 1px,transparent 1px 3px);pointer-events:none}
+body[data-s=listening]{--c:#4dffb8;--c2:#c8ffe9}
+body[data-s=thinking]{--c:#ffb84d;--c2:#ffe2b0}
+body[data-s=speaking]{--c:#6aa8ff;--c2:#d6e6ff}
+.hud{font-family:Orbitron,"Segoe UI",system-ui,sans-serif;letter-spacing:.14em}
+header{display:flex;justify-content:space-between;align-items:flex-end;padding:12px 16px 8px;border-bottom:1px solid var(--line);font-size:11px;color:var(--dim)}
+header h1{margin:0;font-size:15px;color:var(--c);text-shadow:0 0 10px var(--c)}
+#clock{font-size:15px;color:var(--c2)}
+#date{display:block;text-align:right;font-size:9px}
+.core{display:flex;flex-direction:column;align-items:center;padding:10px 0 4px}
+.orb{width:min(46vw,200px);aspect-ratio:1;filter:drop-shadow(0 0 14px var(--c))}
+.orb svg{width:100%;height:100%;overflow:visible}
+.r{transform-origin:100px 100px;fill:none;stroke:var(--c)}
+.r1{animation:spin 14s linear infinite;stroke-dasharray:6 8;stroke-width:2}
+.r2{animation:spin 9s linear infinite reverse;stroke-dasharray:60 18 12 18;stroke-width:3}
+.r3{animation:spin 22s linear infinite;stroke-dasharray:2 5;stroke-width:1.5}
+.tri{transform-origin:100px 100px;animation:spin 6s linear infinite reverse;fill:none;stroke:var(--c2);stroke-width:1.5}
+.cr{fill:var(--c);opacity:.9;transform-origin:100px 100px;animation:pulse 3s ease-in-out infinite}
+[data-s=listening] .cr,[data-s=speaking] .cr{animation-duration:.8s}
+[data-s=thinking] .r1,[data-s=thinking] .r2{animation-duration:2.5s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.25);opacity:.6}}
+#st{margin-top:8px;font-size:12px;color:var(--c);text-shadow:0 0 8px var(--c)}
+#log{flex:1;overflow-y:auto;margin:6px 12px;padding:10px;border:1px solid var(--line);border-radius:6px;background:rgba(6,24,43,.7);display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45}
+.m b{display:block;font:700 9px Orbitron,sans-serif;letter-spacing:.18em;margin-bottom:2px;color:var(--dim)}
+.m.j b{color:var(--c)}
+.m.u span{color:var(--c2)}
+.bar{display:flex;gap:8px;align-items:center;padding:6px 12px 10px}
+#tx{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:22px;padding:12px 16px;font-size:16px;outline:none}
+#tx:focus{border-color:var(--c)}
+button{cursor:pointer;color:var(--c);background:var(--panel);border:1px solid var(--c);border-radius:50%;width:44px;height:44px;font-size:18px}
+#mic{width:60px;height:60px;box-shadow:0 0 16px var(--c);font-size:24px}
+[data-s=listening] #mic{background:var(--c);color:#02121f}
+.opt{display:flex;justify-content:space-between;padding:0 16px 6px;font-size:11px;color:var(--dim)}
+.opt label{display:flex;gap:6px;align-items:center}
+.vs{padding:0 16px 6px;font-size:10px;color:var(--dim)}.vs summary{cursor:pointer;padding:4px 0}.vs select{width:100%;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0;font-size:14px}.vs label{display:flex;gap:10px;align-items:center;margin:4px 0}.vs input[type=range]{flex:1}.g{display:flex;gap:8px}.pill{width:auto;height:32px;border-radius:16px;font-size:11px;padding:0 14px}.pill.on{background:var(--c);color:#02121f}
+</style>
 </head>
-<body class="bg-navy-950 text-slate-100 antialiased selection:bg-pulseCyan/30 selection:text-white overflow-x-hidden">
-
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-pulseCyan/40 bg-navy-900/95 px-4 py-3 text-sm text-white shadow-2xl backdrop-blur-md">
-    <div class="flex items-start gap-3">
-      <span class="mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full bg-pulseCyan"></span>
-      <p id="toastMessage" class="leading-snug"></p>
-    </div>
-  </div>
-
-  <!-- Top Navigation -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-navy-950/85 backdrop-blur-lg">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-      <!-- Brand Identity + Custom Logo Preview -->
-      <a href="#top" class="flex items-center gap-3 min-w-0 group">
-        <div id="brandLogoContainer" class="relative flex h-11 w-14 shrink-0 items-center justify-center rounded-xl border border-slate-700/80 bg-navy-900 p-1.5 shadow-inner group-hover:border-pulseCyan/60 transition">
-          <!-- Default Inline SVG CLM Heartbeat Emblem -->
-          <svg id="defaultClmLogo" viewBox="0 0 120 72" class="h-full w-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="CLM Innovations Logo">
-            <defs>
-              <linearGradient id="clmGrad" x1="8" y1="10" x2="112" y2="62" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#00d4c8" />
-                <stop offset="55%" stop-color="#1b75ff" />
-                <stop offset="100%" stop-color="#7dd3fc" />
-              </linearGradient>
-            </defs>
-            <path d="M36 22C24 22 16 29 16 39C16 49 24 56 36 56C41 56 45 54.5 48 52" stroke="url(#clmGrad)" stroke-width="7.5" stroke-linecap="round"/>
-            <path d="M54 20V54H73" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M80 54V20L94 38L108 20V54" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M22 39H52L58 27L64 51L70 35L75 39H104" stroke="#00d4c8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="106" cy="39" r="3.4" fill="#00d4c8"/>
-          </svg>
-          <img id="customLogoImg" src="" alt="Custom CLM Logo" class="hidden h-full w-full rounded-lg object-contain" />
-        </div>
-        <div class="truncate">
-          <div class="flex items-center gap-2">
-            <span class="text-sm font-bold tracking-wide text-white sm:text-base">CLM INNOVATIONS</span>
-            <span class="hidden rounded-full border border-pulseCyan/30 bg-pulseCyan/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-pulseCyan sm:inline-block">Offline-First</span>
-          </div>
-          <p class="truncate text-xs text-slate-400">Tech · Healthcare · Software</p>
-        </div>
-      </a>
-
-      <!-- Desktop Nav -->
-      <nav class="hidden items-center gap-6 text-sm font-medium text-slate-300 md:flex">
-        <a href="#downloads" class="hover:text-pulseCyan transition">Downloads</a>
-        <a href="#credentials" class="hover:text-pulseCyan transition">CV & Credentials</a>
-        <a href="#template-guide" class="hover:text-pulseCyan transition">Template Guide</a>
-        <a href="#contact" class="hover:text-pulseCyan transition">Collaborate</a>
-      </nav>
-
-      <!-- Custom Logo Uploader Controls -->
-      <div class="flex items-center gap-2">
-        <label for="logoUploadInput" class="cursor-pointer rounded-lg border border-slate-700 bg-navy-900 px-3 py-2 text-xs font-medium text-slate-200 hover:border-pulseCyan/60 hover:text-white transition">
-          Upload Logo
-        </label>
-        <input id="logoUploadInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" />
-        <button id="resetLogoBtn" type="button" class="hidden rounded-lg border border-slate-700/80 px-2.5 py-2 text-xs text-slate-400 hover:text-white transition" title="Reset to default CLM SVG">
-          Reset
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main id="top" class="grid-bg">
-    <!-- Hero Section -->
-    <section class="mx-auto max-w-7xl px-4 pt-14 pb-12 sm:px-6 lg:px-8 lg:pt-20">
-      <div class="grid items-center gap-10 lg:grid-cols-12">
-        <div class="lg:col-span-7 space-y-6">
-          <div class="inline-flex items-center gap-2 rounded-full border border-pulseCyan/30 bg-navy-900/90 px-3.5 py-1.5 text-xs font-medium text-pulseCyan">
-            <span class="h-2 w-2 rounded-full bg-pulseCyan animate-pulse"></span>
-            Zomba Central Hospital · Medical Imaging & Systems Hub
-          </div>
-
-          <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl leading-[1.08]">
-            Clinical insight meets <span class="pulse-text">offline-first software.</span>
-          </h1>
-
-          <p class="max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            Built by <strong class="font-semibold text-white">Luke Mpinganjira</strong>, a radiographer with specialized training in CT, MRI, and Point-of-Care Ultrasound (POCUS). This hub houses open-source intranet medical imaging concepts, ad-free Android utilities, CPD notes, and verifiable downloads engineered for real-world reliability.
-          </p>
-
-          <div class="flex flex-wrap items-center gap-3.5 pt-1">
-            <a href="#downloads" class="pulse-gradient inline-flex items-center justify-center rounded-xl px-6 py-3.5 text-sm font-semibold text-navy-950 shadow-lg shadow-cobalt/25 hover:opacity-95 transition">
-              Explore Downloads
-            </a>
-            <a href="#credentials" class="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-navy-900/90 px-6 py-3.5 text-sm font-semibold text-white hover:border-pulseCyan/60 transition">
-              About Luke
-            </a>
-          </div>
-
-          <!-- Quick Stats Bar -->
-          <div class="grid grid-cols-2 gap-3 pt-4 sm:grid-cols-4">
-            <div class="glass-card rounded-xl p-3.5">
-              <div class="text-xl font-bold text-white">6+</div>
-              <div class="text-xs text-slate-400">Core Builds & Packs</div>
-            </div>
-            <div class="glass-card rounded-xl p-3.5">
-              <div class="text-xl font-bold text-pulseCyan">100%</div>
-              <div class="text-xs text-slate-400">Offline-Ready Focus</div>
-            </div>
-            <div class="glass-card rounded-xl p-3.5">
-              <div class="text-xl font-bold text-white">CT · MRI</div>
-              <div class="text-xs text-slate-400">& POCUS Trained</div>
-            </div>
-            <div class="glass-card rounded-xl p-3.5">
-              <div class="text-xl font-bold text-cobalt">SHA-256</div>
-              <div class="text-xs text-slate-400">Checksum Verified</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Interactive Emblem Showcase Card -->
-        <div class="lg:col-span-5">
-          <div class="glass-card relative overflow-hidden rounded-2xl p-6 sm:p-8 shadow-2xl">
-            <div class="mb-4 flex items-center justify-between">
-              <span class="text-xs font-semibold uppercase tracking-widest text-slate-400">Brand Emblem Preview</span>
-              <span class="rounded-md bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-300 border border-emerald-500/30">Canvas Pulse Active</span>
-            </div>
-
-            <div class="relative flex aspect-[16/10] w-full items-center justify-center rounded-xl border border-slate-800 bg-navy-950/90 overflow-hidden">
-              <canvas id="pulseCanvas" class="h-full w-full"></canvas>
-              <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-4">
-                <div id="showcaseText" class="text-5xl font-black tracking-tight text-white drop-shadow sm:text-6xl">
-                  <span class="text-pulseCyan">C</span>LM
-                </div>
-                <p class="mt-1 text-xs font-semibold tracking-[0.22em] text-slate-300 uppercase">CLM Innovations</p>
-              </div>
-            </div>
-
-            <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4 text-xs text-slate-400">
-              <span>Palette: <code class="text-slate-200">#071124</code> · <code class="text-pulseCyan">#00d4c8</code> · <code class="text-blue-400">#1b75ff</code></span>
-              <button id="togglePulseBtn" type="button" class="rounded-lg border border-slate-700 bg-navy-900 px-3 py-1.5 font-medium text-slate-200 hover:border-pulseCyan/60 transition">
-                Pause / Resume Pulse
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Downloadable Projects & Innovations Hub -->
-    <section id="downloads" class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-widest text-pulseCyan">Releases & Artifacts</p>
-          <h2 class="mt-1 text-3xl font-bold tracking-tight text-white sm:text-4xl">Downloadable Projects & Innovations</h2>
-          <p class="mt-2 max-w-2xl text-sm text-slate-400 sm:text-base">
-            Filter by discipline, inspect changelogs, copy SHA-256 verification hashes, and generate local starter/manifest download packages.
-          </p>
-        </div>
-
-        <!-- Category Filter Tabs -->
-        <div id="categoryTabs" class="flex flex-wrap gap-2" role="tablist" aria-label="Project categories">
-          <button data-category="all" class="tab-btn active rounded-xl px-4 py-2 text-xs font-semibold transition pulse-gradient text-navy-950">All</button>
-          <button data-category="healthcare" class="tab-btn rounded-xl border border-slate-700 bg-navy-900 px-4 py-2 text-xs font-semibold text-slate-300 hover:border-pulseCyan/60 transition">Healthcare & Imaging</button>
-          <button data-category="android" class="tab-btn rounded-xl border border-slate-700 bg-navy-900 px-4 py-2 text-xs font-semibold text-slate-300 hover:border-pulseCyan/60 transition">Android Apps</button>
-          <button data-category="guides" class="tab-btn rounded-xl border border-slate-700 bg-navy-900 px-4 py-2 text-xs font-semibold text-slate-300 hover:border-pulseCyan/60 transition">Guides & Tools</button>
-        </div>
-      </div>
-
-      <div id="projectsGrid" class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3"></div>
-    </section>
-
-    <!-- Credentials & CV Highlights -->
-    <section id="credentials" class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-      <div class="glass-card rounded-3xl p-6 sm:p-10">
-        <div class="max-w-3xl">
-          <p class="text-xs font-semibold uppercase tracking-widest text-pulseCyan">Clinical & Technical Profile</p>
-          <h2 class="mt-1 text-3xl font-bold tracking-tight text-white sm:text-4xl">Credentials & CV Highlights</h2>
-          <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-            Grounded in hospital radiology operations in Malawi, combining statutory registration, cross-sectional imaging training, geospatial/data literacy, and pragmatic software engineering.
-          </p>
-        </div>
-
-        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div class="rounded-2xl border border-slate-800 bg-navy-950/70 p-5">
-            <div class="text-xs font-semibold uppercase tracking-wider text-pulseCyan">Clinical Practice</div>
-            <h3 class="mt-1 text-lg font-bold text-white">Zomba Central Hospital</h3>
-            <p class="mt-1.5 text-sm text-slate-400">Practicing Radiographer supporting diagnostic imaging workflows, patient safety, and practical intranet solutions.</p>
-          </div>
-
-          <div class="rounded-2xl border border-slate-800 bg-navy-950/70 p-5">
-            <div class="text-xs font-semibold uppercase tracking-wider text-pulseCyan">Licensure & Foundation</div>
-            <h3 class="mt-1 text-lg font-bold text-white">Medical Council of Malawi & MCHS</h3>
-            <p class="mt-1.5 text-sm text-slate-400">Registered practitioner holding MCHS Diploma credentials with ongoing CPD alignment.</p>
-          </div>
-
-          <div class="rounded-2xl border border-slate-800 bg-navy-950/70 p-5">
-            <div class="text-xs font-semibold uppercase tracking-wider text-pulseCyan">2024–2025 Specialization</div>
-            <h3 class="mt-1 text-lg font-bold text-white">Ernest Cook University · CT & MRI</h3>
-            <p class="mt-1.5 text-sm text-slate-400">Focused training in Computed Tomography and Magnetic Resonance Imaging protocols and optimization.</p>
-          </div>
-
-          <div class="rounded-2xl border border-slate-800 bg-navy-950/70 p-5">
-            <div class="text-xs font-semibold uppercase tracking-wider text-pulseCyan">Bedside Diagnostics</div>
-            <h3 class="mt-1 text-lg font-bold text-white">POCUS Certificate</h3>
-            <p class="mt-1.5 text-sm text-slate-400">Point-of-Care Ultrasound competency for rapid triage and clinical correlation.</p>
-          </div>
-
-          <div class="rounded-2xl border border-slate-800 bg-navy-950/70 p-5">
-            <div class="text-xs font-semibold uppercase tracking-wider text-pulseCyan">Academic Progression</div>
-            <h3 class="mt-1 text-lg font-bold text-white">MUST Medical Imaging Admission</h3>
-            <p class="mt-1.5 text-sm text-slate-400">Admission recognition at Malawi University of Science and Technology in Medical Imaging.</p>
-          </div>
-
-          <div class="rounded-2xl border border-slate-800 bg-navy-950/70 p-5">
-            <div class="text-xs font-semibold uppercase tracking-wider text-pulseCyan">Digital & Global Skills</div>
-            <h3 class="mt-1 text-lg font-bold text-white">HP LIFE, ESCAP QGIS & German A1</h3>
-            <p class="mt-1.5 text-sm text-slate-400">Certificates in HP LIFE and ESCAP QGIS spatial mapping, supplemented by German A1 study notes.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Template Integration Guide -->
-    <section id="template-guide" class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-      <div class="rounded-3xl border border-cobalt/30 bg-navy-900/80 p-6 sm:p-10">
-        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-widest text-pulseCyan">Bring Your Own Template</p>
-            <h2 class="mt-1 text-2xl font-bold text-white sm:text-3xl">Template Integration Guide</h2>
-          </div>
-          <button id="toggleGuideBtn" type="button" class="rounded-xl border border-slate-700 bg-navy-950 px-4 py-2.5 text-xs font-semibold text-slate-200 hover:border-pulseCyan/60 transition">
-            Expand / Collapse Steps
-          </button>
-        </div>
-
-        <div id="guideContent" class="mt-6 grid gap-6 lg:grid-cols-2">
-          <div class="space-y-4 text-sm text-slate-300">
-            <div class="rounded-xl border border-slate-800 bg-navy-950/80 p-4">
-              <h3 class="font-semibold text-white">1. Single-File HTML Consolidation</h3>
-              <p class="mt-1 text-slate-400">If you have a multi-file website template (<code class="text-pulseCyan">index.html</code>, <code class="text-pulseCyan">styles.css</code>, <code class="text-pulseCyan">app.js</code>), inline your CSS inside <code class="text-slate-200">&lt;style&gt;</code> and your JS inside <code class="text-slate-200">&lt;script&gt;</code> so it runs offline without broken relative paths.</p>
-            </div>
-            <div class="rounded-xl border border-slate-800 bg-navy-950/80 p-4">
-              <h3 class="font-semibold text-white">2. Assets, APKs & ZIP Releases</h3>
-              <p class="mt-1 text-slate-400">Host release binaries (<code class="text-pulseCyan">.apk</code>, <code class="text-pulseCyan">.zip</code>, <code class="text-pulseCyan">.pdf</code>) in a <code class="text-slate-200">/downloads/</code> folder or GitHub Releases, then update each card’s <code class="text-slate-200">downloadUrl</code> and SHA-256 digest in the <code class="text-slate-200">PROJECTS</code> array.</p>
-            </div>
-            <div class="rounded-xl border border-slate-800 bg-navy-950/80 p-4">
-              <h3 class="font-semibold text-white">3. Custom Brand Logo</h3>
-              <p class="mt-1 text-slate-400">Use the <strong>Upload Logo</strong> button in the header to preview your PNG/SVG emblem locally, or replace the <code class="text-slate-200">#defaultClmLogo</code> SVG directly.</p>
-            </div>
-          </div>
-
-          <div class="rounded-2xl border border-slate-800 bg-navy-950 p-5">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Sample Release Entry (JS)</span>
-              <button id="copySnippetBtn" type="button" class="rounded-lg bg-navy-800 px-3 py-1 text-xs font-medium text-pulseCyan hover:bg-navy-700 transition">
-                Copy Snippet
-              </button>
-            </div>
-            <pre id="snippetCode" class="mt-3 overflow-x-auto text-xs leading-relaxed text-slate-300"><code>{
-  id: 'openpacs',
-  title: 'OpenPACS Intranet Suite',
-  category: 'healthcare',
-  version: 'v0.9.4-alpha',
-  size: '18.4 MB',
-  sha256: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
-  downloadUrl: './downloads/openpacs-suite.zip',
-  changelog: ['DICOM listener prototype', 'SQLite index', 'OCR header fallback']
-}</code></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Contact / Collaboration -->
-    <section id="contact" class="mx-auto max-w-7xl px-4 pt-6 pb-20 sm:px-6 lg:px-8">
-      <div class="glass-card rounded-3xl p-6 sm:p-10">
-        <div class="grid gap-8 lg:grid-cols-12">
-          <div class="lg:col-span-5 space-y-3">
-            <p class="text-xs font-semibold uppercase tracking-widest text-pulseCyan">Collaborate</p>
-            <h2 class="text-3xl font-bold text-white">Work With CLM Innovations</h2>
-            <p class="text-sm leading-relaxed text-slate-300">
-              Open to radiology workflow pilots, offline-first Android collaborations, open-source intranet tooling, and technical feedback from Zomba, Malawi and abroad.
-            </p>
-          </div>
-          <form id="contactForm" class="lg:col-span-7 grid gap-4 sm:grid-cols-2">
-            <div>
-              <label for="senderName" class="block text-xs font-medium text-slate-300 mb-1.5">Your Name</label>
-              <input id="senderName" type="text" required placeholder="Dr. / Engineer Name" class="w-full rounded-xl border border-slate-700 bg-navy-950 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-pulseCyan focus:outline-none" />
-            </div>
-            <div>
-              <label for="senderEmail" class="block text-xs font-medium text-slate-300 mb-1.5">Email or Handle</label>
-              <input id="senderEmail" type="email" required placeholder="name@example.org" class="w-full rounded-xl border border-slate-700 bg-navy-950 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-pulseCyan focus:outline-none" />
-            </div>
-            <div class="sm:col-span-2">
-              <label for="senderMessage" class="block text-xs font-medium text-slate-300 mb-1.5">Project or Collaboration Note</label>
-              <textarea id="senderMessage" rows="3" required placeholder="Share details about OpenPACS, Android builds, CPD resources, or template integration..." class="w-full rounded-xl border border-slate-700 bg-navy-950 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-pulseCyan focus:outline-none"></textarea>
-            </div>
-            <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3">
-              <span id="formStatus" class="text-xs text-slate-400">Stored locally in-session for offline readiness.</span>
-              <button type="submit" class="pulse-gradient rounded-xl px-6 py-3 text-sm font-semibold text-navy-950 hover:opacity-95 transition">
-                Send Inquiry
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="border-t border-slate-800/80 bg-navy-950 py-8 text-center text-xs text-slate-400">
-    <div class="mx-auto max-w-7xl px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <span>CLM Innovations · Luke Mpinganjira · Zomba, Malawi</span>
-      <span>Offline-First Portfolio & Download Hub</span>
-    </div>
-  </footer>
-
-  <!-- Download & Verification Modal -->
-  <div id="downloadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="glass-card w-full max-w-lg rounded-2xl p-6 shadow-2xl">
-      <div class="flex items-start justify-between gap-4">
-        <div>
-          <span id="modalVersion" class="inline-block rounded-md bg-pulseCyan/15 px-2.5 py-0.5 text-xs font-semibold text-pulseCyan"></span>
-          <h3 id="modalTitle" class="mt-2 text-xl font-bold text-white"></h3>
-        </div>
-        <button id="closeModalBtn" type="button" class="rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:text-white">ESC</button>
-      </div>
-
-      <p id="modalSummary" class="mt-3 text-sm text-slate-300"></p>
-
-      <div class="mt-4 rounded-xl border border-slate-800 bg-navy-950 p-3.5 text-xs">
-        <div class="flex items-center justify-between text-slate-400">
-          <span>Simulated SHA-256 Checksum</span>
-          <button id="copyHashBtn" type="button" class="text-pulseCyan hover:underline">Copy Hash</button>
-        </div>
-        <code id="modalHash" class="mt-1.5 block break-all font-mono text-[11px] text-slate-200"></code>
-        <div class="mt-2 flex items-center justify-between text-slate-400">
-          <span id="modalFile"></span>
-          <span id="modalSize"></span>
-        </div>
-      </div>
-
-      <div class="mt-4">
-        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Changelog Preview</h4>
-        <ul id="modalChangelog" class="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-300"></ul>
-      </div>
-
-      <div class="mt-6 flex flex-wrap items-center justify-end gap-3">
-        <button id="modalCancelBtn" type="button" class="rounded-xl border border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-300 hover:text-white">Close</button>
-        <button id="confirmDownloadBtn" type="button" class="pulse-gradient rounded-xl px-5 py-2.5 text-xs font-semibold text-navy-950 hover:opacity-95">
-          Download Release Manifest
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // 1. Project & Download Catalog
-    const PROJECTS = [
-      {
-        id: 'openpacs',
-        title: 'OpenPACS Intranet Suite',
-        category: 'healthcare',
-        badge: 'Healthcare & Imaging',
-        version: 'v0.9.4-alpha',
-        size: '18.4 MB',
-        fileName: 'openpacs-intranet-suite.zip',
-        sha256: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
-        stack: ['Python', 'pydicom', 'OpenCV', 'Tesseract OCR', 'SQLite'],
-        summary: 'Local-network DICOM indexing and preview concept tailored for resource-constrained hospital intranets with OCR header fallback.',
-        changelog: [
-          'Added SQLite study metadata indexing for LAN workstations',
-          'Integrated Tesseract OCR fallback for scanned requisition sheets',
-          'Window/level presets for rapid radiograph & CT review'
-        ]
-      },
-      {
-        id: 'mri-cpd',
-        title: 'Clinical MRI Protocol Quick-Reference',
-        category: 'healthcare',
-        badge: 'CPD Pack',
-        version: 'v2025.2',
-        size: '6.2 MB',
-        fileName: 'clm-mri-protocols-cpd.pdf',
-        sha256: '4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a',
-        stack: ['MRI Sequences', 'Safety Checklists', 'CPD Notes'],
-        summary: 'Portable reference pack summarizing core neuro, spine, and musculoskeletal MRI sequence rationales and screening checks.',
-        changelog: [
-          'Updated screening reminders for implants & contrast readiness',
-          'Added plane-planning tables for lumbar & brain exams',
-          'Formatted for offline tablet & ward reference'
-        ]
-      },
-      {
-        id: 'media-player',
-        title: 'Offline Multi-Codec Media Player',
-        category: 'android',
-        badge: 'Android App',
-        version: 'v1.4.0-apk',
-        size: '24.8 MB',
-        fileName: 'clm-media-player-arm64.apk',
-        sha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-        stack: ['Kotlin', 'Jetpack Compose', 'Lyrics', 'Subtitles'],
-        summary: 'Ad-free, offline-first Android media player supporting local lyrics sync, SRT/ASS subtitles, and background playback.',
-        changelog: [
-          'Zero-ad Jetpack Compose UI with dark navy theme',
-          'Improved UTF-8 subtitle encoding & offset controls',
-          'Faster local library scanning on large SD cards'
-        ]
-      },
-      {
-        id: 'floor-plan',
-        title: '2D/3D House Floor Plan Designer',
-        category: 'android',
-        badge: 'Android App',
-        version: 'v1.1.2-apk',
-        size: '31.1 MB',
-        fileName: 'clm-floorplan-3d-offline.apk',
-        sha256: '2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae',
-        stack: ['Kotlin', '2D CAD Grid', '3D Preview', 'Offline'],
-        summary: 'Draft room dimensions, doorways, and furniture layouts offline on Android with instant 2D-to-3D spatial inspection.',
-        changelog: [
-          'Metric & imperial snapping with wall thickness presets',
-          'Exportable JSON blueprint snapshots for sharing',
-          'Reduced memory footprint on mid-range devices'
-        ]
-      },
-      {
-        id: 'sure-wins',
-        title: 'CLM Sure Wins',
-        category: 'android',
-        badge: 'Analytics Utility',
-        version: 'v1.0.5-apk',
-        size: '11.6 MB',
-        fileName: 'clm-sure-wins-tracker.apk',
-        sha256: '875724270a3b948511e6145d36f2a692277a01247d67b87d655b4e2b852a4c7a',
-        stack: ['Match Stats', 'Fixed-Unit Staking', 'SQLite'],
-        summary: 'Disciplined match statistics logger and fixed-unit bankroll tracker focused on variance control rather than hype.',
-        changelog: [
-          'Fixed-unit staking calculator & drawdown alerts',
-          'Offline CSV export for personal audit trails',
-          'Streamlined match-day note tags'
-        ]
-      },
-      {
-        id: 'zomba-net',
-        title: 'Zomba Intranet & Network Notes',
-        category: 'guides',
-        badge: 'Guides & Tools',
-        version: 'v1.2.0',
-        size: '3.9 MB',
-        fileName: 'zomba-intranet-notes-pack.zip',
-        sha256: '6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b',
-        stack: ['Zyxel Nebula', 'LAN Topologies', 'Docs'],
-        summary: 'Practical documentation snippets, VLAN/subnet checklists, and Zyxel Nebula observations for local institutional networks.',
-        changelog: [
-          'Added IP segmentation templates for clinical & admin nodes',
-          'Included offline troubleshooting runbooks',
-          'Markdown + printable checklist bundle'
-        ]
+<body data-s="standby">
+<header class="hud"><div><h1>CLM</h1>VOICE INTERFACE</div><div><span id="clock">--:--:--</span><span id="date"></span></div></header>
+<div class="core">
+<div class="orb"><svg viewBox="0 0 200 200" aria-hidden="true">
+<circle class="r r1" cx="100" cy="100" r="92"/>
+<circle class="r r2" cx="100" cy="100" r="76"/>
+<circle class="r r3" cx="100" cy="100" r="60"/>
+<polygon class="tri" points="100,52 141,124 59,124"/>
+<circle class="cr" cx="100" cy="100" r="16"/>
+</svg></div>
+<div id="st" class="hud">STANDBY</div>
+</div>
+<div id="log" aria-live="polite"></div>
+<div class="opt hud"><button id="tv" style="width:auto;height:30px;border-radius:15px;font-size:11px;padding:0 12px">TEST VOICE</button><label><input type="checkbox" id="vo" checked> VOICE</label></div>
+<details class="vs hud"><summary>VOICE SETTINGS</summary>
+<div class="g"><button id="gm" class="pill on">MALE</button><button id="gf" class="pill">FEMALE</button></div>
+<select id="vsel" aria-label="Voice"></select>
+<label>PITCH <input type="range" id="pt" min=".5" max="1.5" step=".05" value=".85"></label>
+<label>SPEED <input type="range" id="rt" min=".7" max="1.3" step=".05" value="1"></label>
+</details>
+<div class="bar">
+<input id="tx" placeholder="Type or tap the mic…" autocomplete="off">
+<button id="send" aria-label="Send">➤</button>
+<button id="mic" aria-label="Speak">🎙</button>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const SYS="You are CLM, pronounced cream, a calm, witty British AI assistant in a voice interface. Always write your name as CLM. Address the user as sir now and then. Your replies are spoken aloud, so keep them under three sentences, in plain text with no markdown or lists unless asked. Be honest and accurate. You can only converse: never claim to control devices, apps or the internet.";
+let state="standby",hist=[],sample=null,dict=null,rec=null,buf="",busy=false;
+const LBL={standby:"STANDBY",listening:"LISTENING",thinking:"PROCESSING",speaking:"RESPONDING"};
+function setState(s){state=s;document.body.dataset.s=s;$("st").textContent=LBL[s]}
+function add(who,text){const d=document.createElement("div");d.className="m "+who;const b=document.createElement("b");b.textContent=who==="u"?"YOU":"CLM";const p=document.createElement("span");p.textContent=text;d.append(b,p);$("log").append(d);$("log").scrollTop=1e9;return p}
+function tick(){const n=new Date();$("clock").textContent=n.toLocaleTimeString([], {hour12:false});$("date").textContent=n.toLocaleDateString([], {weekday:"short",day:"numeric",month:"short"}).toUpperCase()}
+tick();setInterval(tick,1000);
+add("j","Good day, sir. CLM online and ready. Tap the microphone and speak, or type a request.");
+function speak(t){
+  if(!("speechSynthesis" in window)){add("j","Spoken replies aren’t supported in this view. Try opening the page in Chrome.");setState("standby");return}
+  if(!$("vo").checked){setState("standby");return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t.replace(/[*_#`]/g,"").replace(/\bCLM\b/gi,"cream"));
+  const v=pickVoice();
+  if(v)u.voice=v;
+  u.rate=+$("rt").value;u.pitch=+$("pt").value;
+  u.onstart=()=>setState("speaking");
+  u.onend=u.onerror=()=>setState("standby");
+  speechSynthesis.speak(u);
+}
+async function ask(t){
+  t=(t||"").trim();
+  if(!t||busy)return;
+  busy=true;$("tx").value="";
+  add("u",t);hist.push({role:"user",content:t});
+  setState("thinking");
+  const out=add("j","…");
+  try{
+    if(!sample&&window.claude)sample=await claude.use("sample");
+    if(!sample)throw {message:"The AI link is unavailable in this view. Open the page from your Claude account."};
+    const prompt=SYS+"\n\nConversation so far:\n"+hist.slice(-12).map(m=>(m.role==="user"?"User: ":"CLM: ")+m.content).join("\n")+"\n\nReply as CLM.";
+    const r=await sample(prompt,{cache:false,onText:({text})=>{out.textContent=text}});
+    const a=(r.text||"").trim()||"I have nothing to report, sir.";
+    out.textContent=a;hist.push({role:"assistant",content:a});
+    speak(a);
+  }catch(e){
+    out.textContent="Systems fault: "+((e&&e.message)||"request failed");
+    setState("standby");
+  }
+  busy=false;
+}
+function done(){const t=(buf||$("tx").value).trim();buf="";$("tx").value="";setState("standby");ask(t)}
+function stopL(){if(dict)dict.stop().catch(()=>done());else if(rec)rec.stop();else done()}
+function fail(e){setState("standby");add("j","The microphone is unavailable here ("+((e&&(e.code||e.error||e.message))||"blocked")+"). Open the page in Chrome and allow the microphone, or type your request instead.")}
+(async()=>{
+  try{
+    if(window.claude){
+      dict=await claude.use("dictation");
+      if(dict){
+        dict.onPartial(({text})=>{if(state==="listening")$("tx").value=(buf+" "+text).trim()});
+        dict.onFinal(({text})=>{buf=(buf+" "+text).trim();$("tx").value=buf});
+        dict.onState(({state:s})=>{if(s==="idle"&&state==="listening")done()});
       }
-    ];
-
-    let activeCategory = 'all';
-    let selectedProject = null;
-
-    // Toast helper
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      const msg = document.getElementById('toastMessage');
-      msg.textContent = message;
-      toast.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+      sample=await claude.use("sample");
     }
-
-    // Clipboard helper (iframe-safe fallback)
-    function copyText(text, successMsg) {
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          navigator.clipboard.writeText(text).catch(() => {});
-        }
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast(successMsg);
-      } catch (err) {
-        showToast('Unable to copy automatically; select text manually.');
-      }
-    }
-
-    // Render Projects
-    function renderProjects() {
-      const grid = document.getElementById('projectsGrid');
-      const filtered = activeCategory === 'all'
-        ? PROJECTS
-        : PROJECTS.filter(p => p.category === activeCategory);
-
-      grid.innerHTML = filtered.map(p => `
-        <article class="glass-card flex flex-col justify-between rounded-2xl p-6 transition hover:border-pulseCyan/50">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="rounded-lg border border-pulseCyan/30 bg-pulseCyan/10 px-2.5 py-1 text-[11px] font-semibold text-pulseCyan">${p.badge}</span>
-              <span class="text-xs font-mono text-slate-400">${p.version} · ${p.size}</span>
-            </div>
-            <h3 class="mt-4 text-xl font-bold text-white">${p.title}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-slate-300">${p.summary}</p>
-            <div class="mt-4 flex flex-wrap gap-1.5">
-              ${p.stack.map(tag => `<span class="rounded-md bg-navy-950/90 border border-slate-800 px-2 py-0.5 text-[11px] text-slate-300">${tag}</span>`).join('')}
-            </div>
-          </div>
-
-          <div class="mt-6 border-t border-slate-800/80 pt-4">
-            <div class="mb-3 flex items-center justify-between text-[11px] font-mono text-slate-400">
-              <span>SHA-256: ${p.sha256.slice(0, 14)}…</span>
-              <button type="button" onclick="copyProjectHash('${p.id}')" class="text-pulseCyan hover:underline">Copy</button>
-            </div>
-            <button type="button" onclick="openDownloadModal('${p.id}')" class="w-full rounded-xl border border-slate-700 bg-navy-950 px-4 py-2.5 text-sm font-semibold text-white hover:border-pulseCyan hover:text-pulseCyan transition">
-              Inspect & Download
-            </button>
-          </div>
-        </article>
-      `).join('');
-    }
-
-    window.copyProjectHash = function(id) {
-      const proj = PROJECTS.find(p => p.id === id);
-      if (proj) copyText(proj.sha256, `Copied SHA-256 for ${proj.title}`);
-    };
-
-    // Modal logic
-    const modal = document.getElementById('downloadModal');
-    window.openDownloadModal = function(id) {
-      const proj = PROJECTS.find(p => p.id === id);
-      if (!proj) return;
-      selectedProject = proj;
-      document.getElementById('modalVersion').textContent = proj.version;
-      document.getElementById('modalTitle').textContent = proj.title;
-      document.getElementById('modalSummary').textContent = proj.summary;
-      document.getElementById('modalHash').textContent = proj.sha256;
-      document.getElementById('modalFile').textContent = `File: ${proj.fileName}`;
-      document.getElementById('modalSize').textContent = `Size: ${proj.size}`;
-      document.getElementById('modalChangelog').innerHTML = proj.changelog.map(c => `<li>${c}</li>`).join('');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    };
-
-    function closeModal() {
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      selectedProject = null;
-    }
-
-    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
-    document.getElementById('modalCancelBtn').addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal(); });
-
-    document.getElementById('copyHashBtn').addEventListener('click', () => {
-      if (selectedProject) copyText(selectedProject.sha256, 'SHA-256 checksum copied.');
-    });
-
-    document.getElementById('confirmDownloadBtn').addEventListener('click', () => {
-      if (!selectedProject) return;
-      const manifest = JSON.stringify({
-        publisher: 'CLM Innovations (Luke Mpinganjira)',
-        project: selectedProject.title,
-        version: selectedProject.version,
-        fileName: selectedProject.fileName,
-        size: selectedProject.size,
-        sha256: selectedProject.sha256,
-        changelog: selectedProject.changelog
-      }, null, 2);
-      const blob = new Blob([manifest], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${selectedProject.id}-manifest.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast(`Downloaded verification manifest for ${selectedProject.title}.`);
-    });
-
-    // Category Tabs
-    document.getElementById('categoryTabs').addEventListener('click', (e) => {
-      const btn = e.target.closest('.tab-btn');
-      if (!btn) return;
-      activeCategory = btn.dataset.category;
-      document.querySelectorAll('.tab-btn').forEach(b => {
-        b.className = 'tab-btn rounded-xl border border-slate-700 bg-navy-900 px-4 py-2 text-xs font-semibold text-slate-300 hover:border-pulseCyan/60 transition';
-      });
-      btn.className = 'tab-btn active rounded-xl px-4 py-2 text-xs font-semibold transition pulse-gradient text-navy-950';
-      renderProjects();
-    });
-
-    // Custom Logo Upload Preview
-    const logoInput = document.getElementById('logoUploadInput');
-    const customLogoImg = document.getElementById('customLogoImg');
-    const defaultLogo = document.getElementById('defaultClmLogo');
-    const resetLogoBtn = document.getElementById('resetLogoBtn');
-
-    logoInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        customLogoImg.src = reader.result;
-        customLogoImg.classList.remove('hidden');
-        defaultLogo.classList.add('hidden');
-        resetLogoBtn.classList.remove('hidden');
-        showToast(`Loaded custom logo preview: ${file.name}`);
-      };
-      reader.readAsDataURL(file);
-    });
-
-    resetLogoBtn.addEventListener('click', () => {
-      customLogoImg.src = '';
-      customLogoImg.classList.add('hidden');
-      defaultLogo.classList.remove('hidden');
-      resetLogoBtn.classList.add('hidden');
-      logoInput.value = '';
-      showToast('Restored default CLM heartbeat emblem.');
-    });
-
-    // Template Guide Toggle & Copy
-    document.getElementById('toggleGuideBtn').addEventListener('click', () => {
-      document.getElementById('guideContent').classList.toggle('hidden');
-    });
-
-    document.getElementById('copySnippetBtn').addEventListener('click', () => {
-      const code = document.getElementById('snippetCode').innerText;
-      copyText(code, 'Release entry snippet copied.');
-    });
-
-    // Contact Form
-    document.getElementById('contactForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('senderName').value.trim();
-      document.getElementById('formStatus').textContent = `Note recorded locally for ${name}. Ready to export or email.`;
-      showToast(`Inquiry noted for ${name}.`);
-      e.target.reset();
-    });
-
-    // Responsive ECG / Medical Pulse Canvas
-    const canvas = document.getElementById('pulseCanvas');
-    const ctx = canvas.getContext('2d');
-    let pulseRunning = true;
-    let phase = 0;
-
-    function resizeCanvas() {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function drawPulse() {
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      ctx.clearRect(0, 0, w, h);
-
-      const midY = h * 0.52;
-      const grad = ctx.createLinearGradient(0, 0, w, 0);
-      grad.addColorStop(0, 'rgba(0, 212, 200, 0.15)');
-      grad.addColorStop(0.5, 'rgba(0, 212, 200, 0.95)');
-      grad.addColorStop(1, 'rgba(27, 117, 255, 0.45)');
-
-      ctx.beginPath();
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 2.5;
-
-      for (let x = 0; x <= w; x += 2) {
-        const u = ((x + phase) % 220) / 220;
-        let offset = 0;
-        if (u > 0.42 && u < 0.47) offset = -8;
-        else if (u >= 0.47 && u < 0.51) offset = 10;
-        else if (u >= 0.51 && u < 0.56) offset = -36;
-        else if (u >= 0.56 && u < 0.61) offset = 24;
-        else if (u >= 0.61 && u < 0.66) offset = -6;
-        else offset = Math.sin(x * 0.03 + phase * 0.02) * 2.5;
-
-        const y = midY + offset;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-
-      if (pulseRunning) phase += 2.2;
-      requestAnimationFrame(drawPulse);
-    }
-
-    document.getElementById('togglePulseBtn').addEventListener('click', () => {
-      pulseRunning = !pulseRunning;
-      showToast(pulseRunning ? 'Pulse animation resumed.' : 'Pulse animation paused.');
-    });
-
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-    drawPulse();
-    renderProjects();
-  </script>
+  }catch(e){}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!dict&&SR){
+    rec=new SR();rec.lang="en-US";rec.interimResults=true;
+    rec.onresult=e=>{let s="";for(const r of e.results)s+=r[0].transcript;buf=s;$("tx").value=s};
+    rec.onend=()=>{if(state==="listening")done()};
+    rec.onerror=e=>{if(state==="listening")fail(e)};
+  }
+})();
+$("mic").onclick=()=>{
+  if(state==="listening"){stopL();return}
+  if(!dict&&!rec){fail();return}
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  buf="";$("tx").value="";setState("listening");
+  try{
+    if(dict)dict.start().catch(fail);else rec.start();
+  }catch(e){fail()}
+};
+$("send").onclick=()=>ask($("tx").value);
+$("tv").onclick=()=>{$("vo").checked=true;speak("CLM online. Voice check, one, two.")};
+$("tx").onkeydown=e=>{if(e.key==="Enter")ask($("tx").value)};
+let gender="m";
+const isF=v=>/female|zira|samantha|susan|hazel|libby|sonia|serena|karen|moira|victoria|aria|jenny|-x-(gba|gbc|fis|tpc|tpf|iog|sfg)/i.test(v.name+" "+v.voiceURI);
+function voices(){return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}
+function fillVoices(){const s=$("vsel"),cur=s.value;s.textContent="";for(const v of voices()){const o=document.createElement("option");o.value=v.voiceURI;o.textContent=v.name+" ("+v.lang+")";s.append(o)}if(cur)s.value=cur}
+function pickVoice(){const vs=voices();return vs.find(v=>v.voiceURI===$("vsel").value)||vs[0]}
+function setGender(g){gender=g;$("gm").classList.toggle("on",g==="m");$("gf").classList.toggle("on",g==="f");const c=voices().filter(v=>isF(v)===(g==="f"));const v=c.find(v=>/en-GB/i.test(v.lang))||c[0];if(v)$("vsel").value=v.voiceURI;$("pt").value=g==="m"?.85:1.05}
+if("speechSynthesis" in window){speechSynthesis.onvoiceschanged=()=>{const had=$("vsel").value;fillVoices();if(!had)setGender(gender)};fillVoices();setGender("m")}
+$("gm").onclick=()=>{setGender("m");speak("Male voice selected.")};
+$("gf").onclick=()=>{setGender("f");speak("Female voice selected.")};
+$("vsel").onchange=()=>speak("CLM online. Voice check.");
+</script>
 </body>
 </html>
