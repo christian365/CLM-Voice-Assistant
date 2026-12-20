@@ -139,7 +139,7 @@ async function askAI(t){
     const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{
       method:'POST',
       headers:{'Authorization':'Bearer '+API_KEY,'Content-Type':'application/json','HTTP-Referer':'https://clminnovations.com','X-Title':'CLM Voice Assistant'},
-      body:JSON.stringify({model:'qwen/qwen-2.5-7b-instruct:free',messages:[{role:'system',content:'You are CLM, a concise medical/technical assistant. Answer in under 50 words, plain text.'},{role:'user',content:t}]})
+      body:JSON.stringify({model:'meta-llama/llama-3.2-3b-instruct:free',messages:[{role:'system',content:'You are CLM, a concise medical/technical assistant. Answer in under 50 words, plain text.'},{role:'user',content:t}]})
     });
     const j=await r.json();
     if(j.error){return 'API Error: '+j.error.message;}
