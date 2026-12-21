@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lucien Voice Assistant</title>
+<!-- WebLLM Engine -->
+<script src="https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.76/lib/index.min.js"></script>
 <style>
 :root,[data-theme="navy"]{--bg:#050d1a;--bg2:#0a1f38;--panel:#0a1628;--accent:#22d3ee;--accent2:#3b82f6;--text:#cfe9f5;--muted:#5b7a94;--border:rgba(34,211,238,.25);--danger:#f87171;--warn:#fbbf24;--ok:#4ade80}
 [data-theme="oled"]{--bg:#000;--bg2:#0a0a0a;--panel:#0c0c0c;--accent:#22d3ee;--accent2:#3b82f6;--text:#d8f0f8;--muted:#6a7a84;--border:rgba(34,211,238,.2);--danger:#f87171;--warn:#fbbf24;--ok:#4ade80}
@@ -84,6 +86,11 @@ body.speaking .bar:nth-child(4){animation-delay:.1s}
 .save-btn{width:100%;background:var(--accent);color:var(--bg);border:none;padding:13px;border-radius:10px;font-weight:bold;letter-spacing:2px;cursor:pointer}
 .about{font-size:12px;color:var(--muted);line-height:1.6}
 .about b{color:var(--accent)}
+/* Download Progress Bar */
+#dl-container{display:none;padding:0 20px;margin-top:5px}
+#dl-bar-bg{width:100%;height:6px;background:var(--panel);border-radius:3px;overflow:hidden}
+#dl-bar-fill{height:100%;background:var(--accent);width:0%;transition:width 0.3s}
+#dl-text{font-size:10px;color:var(--muted);letter-spacing:1px;text-align:center;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -99,7 +106,8 @@ body.speaking .bar:nth-child(4){animation-delay:.1s}
 <div class="mouth"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
 </div>
 </div>
-<div id="status">STANDBY</div>
+<div id="status">INITIALIZING...</div>
+<div id="dl-container"><div id="dl-text">Downloading AI Brain (0%)</div><div id="dl-bar-bg"><div id="dl-bar-fill"></div></div></div>
 </div>
 <div class="chat" id="chat"></div>
 <div class="row">
@@ -129,12 +137,7 @@ body.speaking .bar:nth-child(4){animation-delay:.1s}
 <button class="btn" id="testVoiceBtn" style="width:100%">TEST VOICE</button>
 </div>
 <div class="section"><h3>AI & Connectivity</h3>
-<div class="field"><label>MODEL</label><select id="modelSel">
-<option value="meta-llama/llama-3.2-3b-instruct">Llama 3.2 3B (balanced)</option>
-<option value="meta-llama/llama-3.2-1b-instruct">Llama 3.2 1B (fastest)</option>
-<option value="mistralai/mistral-7b-instruct">Mistral 7B (smart)</option>
-</select></div>
-<div class="field"><label>OPENROUTER API KEY</label><input type="text" id="keyInput" placeholder="sk-or-..."></div>
+<div class="field"><label>OPENROUTER API KEY (Cloud Fallback)</label><input type="text" id="keyInput" placeholder="sk-or-..."></div>
 <button class="save-btn" id="saveKeyBtn">SAVE KEY</button>
 </div>
 <div class="section"><h3>Listening</h3>
@@ -143,7 +146,7 @@ body.speaking .bar:nth-child(4){animation-delay:.1s}
 <div class="field" style="margin-top:12px"><label>WAKE WORD</label><input type="text" id="wakeInput" value="hey lucien"></div>
 </div>
 <div class="section"><h3>About</h3>
-<div class="about"><b>Lucien</b> v1.0 · by CLM Innovations<br>Offline-first voice assistant. Built by Luke Mpinganjira, Zomba, Malawi.</div>
+<div class="about"><b>Lucien</b> v2.0 (Local AI) · by CLM Innovations<br>Offline-first voice assistant. Built by Luke Mpinganjira, Zomba, Malawi.</div>
 </div>
 </div></div>
 <script>
@@ -153,7 +156,6 @@ function setStatus(s){$('#status').textContent=s}
 setInterval(function(){var n=new Date();$('#clockT').textContent=n.toLocaleTimeString('en-GB');$('#clockD').textContent=n.toLocaleDateString('en-GB',{weekday:'short',month:'short',day:'2-digit'}).toUpperCase()},1000);
 function addMsg(w,t){var d=document.createElement('div');d.className='msg '+w;var who=document.createElement('div');who.className='who';who.textContent=(w==='c'?'LUCIEN':'YOU');var txt=document.createElement('div');txt.className='txt';txt.textContent=t;d.appendChild(who);d.appendChild(txt);chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
 var API_KEY=localStorage.getItem('clm_api_key')||'';
-var MODEL=localStorage.getItem('clm_model')||'meta-llama/llama-3.2-3b-instruct';
 var gender=localStorage.getItem('clm_gender')||'MALE';
 var voiceOn=localStorage.getItem('clm_speak')!=='0';
 var chimeOn=localStorage.getItem('clm_chime')!=='0';
@@ -181,13 +183,61 @@ function say(t){return new Promise(function(resolve){
     speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(audio);u.lang='en-US';u.pitch=pitch;u.rate=rate;u.onend=done;u.onerror=done;speechSynthesis.speak(u);
   } else {done()}
 })}
-var lucienPrompt='You are Lucien, a calm, sharp, and reliable personal voice assistant. Speak naturally, warmly, and concisely like a capable, understated chief of staff. Keep responses to 1-3 sentences unless asked for detail. Write strictly for speech: no markdown, no bullet points, no asterisks, no emojis, no raw URLs. Spell out symbols so they read aloud. Never use filler like Certainly or As an AI. Start directly with the answer. Confirm actions in one sentence. If ambiguous, ask one short clarifying question. If you lack info, state it plainly and offer the next step.';
+
+// --- LOCAL AI ENGINE (WebLLM) ---
+var engine=null, isLocalReady=false;
+var MODEL_ID="Llama-3.2-1B-Instruct-q4f16_1-MLC"; 
+var lucienPrompt='You are Lucien, a calm, sharp, and reliable personal voice assistant. Speak naturally, warmly, and concisely like a capable, understated chief of staff. Keep responses to 1-3 sentences unless asked for detail. Write strictly for speech: no markdown, no bullet points, no asterisks, no emojis, no raw URLs. Spell out symbols so they read aloud. Never use filler like Certainly or As an AI. Start directly with the answer.';
+
+function initLocalAI(){
+  if(typeof webllm === 'undefined'){
+    addMsg('c','WebLLM library failed to load. Using Cloud fallback.');
+    setStatus('CLOUD MODE');
+    return;
+  }
+  addMsg('c','Initializing local AI brain. This may take a moment on first run...');
+  $('#dl-container').style.display='block';
+  webllm.CreateMLCEngine(MODEL_ID, {
+    initProgressCallback: function(report){
+      var pct = Math.round(report.progress * 100);
+      $('#dl-bar-fill').style.width = pct + '%';
+      $('#dl-text').textContent = 'Downloading AI Brain (' + pct + '%) - Keep App Open';
+      setStatus('DOWNLOADING...');
+    }
+  }).then(function(eng){
+    engine = eng;
+    isLocalReady = true;
+    $('#dl-container').style.display='none';
+    setStatus('LOCAL AI READY');
+    addMsg('c','✅ Local AI brain loaded. I am now 100% offline.');
+  }).catch(function(e){
+    $('#dl-container').style.display='none';
+    addMsg('c','⚠️ Local AI failed ('+e.message+'). Falling back to Cloud API.');
+    setStatus('CLOUD MODE');
+  });
+}
+
 function askAI(t){return new Promise(function(resolve){
-  if(!API_KEY){resolve('Offline mode. Add API key in Settings.');return}
-  setStatus('THINKING...');body.classList.add('thinking');
-  fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,messages:[{role:'system',content:lucienPrompt},{role:'user',content:t}]})}).then(function(r){return r.json()}).then(function(j){var reply=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'I did not catch that.';reply=reply.replace(/[*_#`\[\]]/g,'');resolve(reply)}).catch(function(){resolve('Network error.')}).finally(function(){body.classList.remove('thinking')})
+  if(isLocalReady){
+    setStatus('THINKING LOCALLY...');body.classList.add('thinking');
+    engine.chat.completions.create({
+      messages:[{role:'system',content:lucienPrompt},{role:'user',content:t}],
+      temperature:0.7, max_tokens:150
+    }).then(function(reply){
+      var text = reply.choices[0].message.content;
+      text=text.replace(/[*_#`\[\]]/g,'');
+      resolve(text);
+    }).catch(function(e){resolve('Local AI error: '+e.message)})
+    .finally(function(){body.classList.remove('thinking')});
+  } else {
+    // Cloud Fallback
+    if(!API_KEY){resolve('Offline mode. Add API key in Settings.');return}
+    setStatus('THINKING...');body.classList.add('thinking');
+    fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:'meta-llama/llama-3.2-3b-instruct',messages:[{role:'system',content:lucienPrompt},{role:'user',content:t}]})}).then(function(r){return r.json()}).then(function(j){var reply=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'I did not catch that.';reply=reply.replace(/[*_#`\[\]]/g,'');resolve(reply)}).catch(function(){resolve('Network error.')}).finally(function(){body.classList.remove('thinking')})
+  }
 })}
 function handle(t){addMsg('u',t);askAI(t).then(function(r){addMsg('c',r);say(r)})}
+
 var isAlwaysListening=false,isAwaitingCommand=false,rec=null;
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function startContinuousListening(){
@@ -213,7 +263,6 @@ $('#testVoiceBtn').onclick=function(){say('Voice systems online. Lucien is worki
 $('#mBtn').onclick=function(){gender='MALE';$('#mBtn').classList.add('on');$('#fBtn').classList.remove('on');localStorage.setItem('clm_gender','MALE')};
 $('#fBtn').onclick=function(){gender='FEMALE';$('#fBtn').classList.add('on');$('#mBtn').classList.remove('on');localStorage.setItem('clm_gender','FEMALE')};
 $('#saveKeyBtn').onclick=function(){API_KEY=$('#keyInput').value.trim();localStorage.setItem('clm_api_key',API_KEY);addMsg('c','API key saved.')};
-$('#modelSel').onchange=function(e){MODEL=e.target.value;localStorage.setItem('clm_model',MODEL)};
 $('#pitch').oninput=function(e){localStorage.setItem('clm_pitch',e.target.value)};
 $('#rate').oninput=function(e){localStorage.setItem('clm_rate',e.target.value)};
 $('#voiceId').onchange=function(e){localStorage.setItem('clm_voice_id',e.target.value.trim())};
@@ -226,12 +275,12 @@ $('#pitch').value=localStorage.getItem('clm_pitch')||1;
 $('#rate').value=localStorage.getItem('clm_rate')||0.95;
 $('#voiceId').value=localStorage.getItem('clm_voice_id')||'';
 $('#keyInput').value=API_KEY;
-$('#modelSel').value=MODEL;
 $('#chimeChk').checked=chimeOn;
 $('#speakChk').checked=voiceOn;
 $('#wakeInput').value=wakeWord;
 if(gender==='FEMALE'){$('#fBtn').classList.add('on');$('#mBtn').classList.remove('on')}
 addMsg('c','Lucien ready. Tap SETTINGS to add your API key, or ALWAYS LISTEN to use the wake word.');
+initLocalAI();
 </script>
 </body>
 </html>
