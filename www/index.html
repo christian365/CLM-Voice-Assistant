@@ -1,100 +1,53 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="navy">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lucien Voice Assistant</title>
 <style>
-:root,[data-theme="navy"]{--bg:#050d1a;--bg2:#0a1f38;--panel:#0a1628;--accent:#22d3ee;--accent2:#3b82f6;--text:#cfe9f5;--muted:#5b7a94;--border:rgba(34,211,238,.25);--danger:#f87171;--warn:#fbbf24;--ok:#4ade80}
-[data-theme="oled"]{--bg:#000000;--bg2:#0a0a0a;--panel:#0c0c0c;--accent:#22d3ee;--accent2:#3b82f6;--text:#d8f0f8;--muted:#6a7a84;--border:rgba(34,211,238,.2);--danger:#f87171;--warn:#fbbf24;--ok:#4ade80}
-[data-theme="clinical"]{--bg:#eef3f8;--bg2:#ffffff;--panel:#ffffff;--accent:#0077b6;--accent2:#023e8a;--text:#102a3a;--muted:#5a7080;--border:rgba(0,119,182,.25);--danger:#c0392b;--warn:#b9770e;--ok:#1e8449}
-[data-theme="cobalt"]{--bg:#0a0a2a;--bg2:#141450;--panel:#101038;--accent:#7c9dff;--accent2:#4f6bff;--text:#dfe6ff;--muted:#7a86b8;--border:rgba(124,157,255,.25);--danger:#ff6b6b;--warn:#ffd166;--ok:#6bff9e}
+:root{--bg:#050d1a;--panel:#0a1628;--cyan:#22d3ee;--blue:#3b82f6;--text:#cfe9f5;--muted:#5b7a94}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(circle at 50% 0%,var(--bg2),var(--bg) 60%);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;padding:14px;gap:12px;transition:background .3s,color .3s}
+body{background:radial-gradient(circle at 50% 0%,#0a1f38,var(--bg) 60%);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;padding:14px;gap:12px}
 header{display:flex;justify-content:space-between;align-items:center}
-.brand{font-weight:800;letter-spacing:2px;color:var(--accent);font-size:22px}
+.brand{font-weight:800;letter-spacing:2px;color:var(--cyan);font-size:22px}
 .sub{color:var(--muted);letter-spacing:4px;font-size:11px}
 .clock{text-align:right;font-family:monospace}
-.clock .t{font-size:20px;color:var(--accent)}
+.clock .t{font-size:20px;color:var(--cyan)}
 .clock .d{font-size:10px;color:var(--muted);letter-spacing:2px}
-
-/* --- HOLOGRAPHIC FACE --- */
-.face-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0}
-.hologram{position:relative;width:180px;height:180px;display:grid;place-items:center}
-.face-base{width:140px;height:160px;border:2px solid var(--accent);border-radius:40% 40% 50% 50%;position:relative;background:radial-gradient(circle at 50% 30%,rgba(34,211,238,.1),transparent);box-shadow:0 0 30px var(--border),inset 0 0 20px var(--border);overflow:hidden}
-/* Scanlines */
-.face-base::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.15) 3px);pointer-events:none;z-index:10}
-/* Eyes */
-.eye{position:absolute;top:45%;width:24px;height:14px;background:var(--accent);border-radius:50%;box-shadow:0 0 15px var(--accent);transition:all .3s;animation:blink 4s infinite}
-.eye.left{left:30px}
-.eye.right{right:30px}
-/* Mouth / Waveform */
-.mouth{position:absolute;bottom:35%;left:50%;transform:translateX(-50%);display:flex;gap:4px;align-items:center;height:20px}
-.bar{width:4px;background:var(--accent);border-radius:2px;height:4px;box-shadow:0 0 8px var(--accent);transition:height .1s}
-/* States */
-body.listening .face-base{box-shadow:0 0 40px var(--danger),inset 0 0 30px var(--danger);border-color:var(--danger)}
-body.listening .eye{background:var(--danger);box-shadow:0 0 15px var(--danger);height:18px} /* Wide eyes */
-body.awaiting .face-base{box-shadow:0 0 40px var(--warn),inset 0 0 30px var(--warn);border-color:var(--warn)}
-body.awaiting .eye{background:var(--warn);box-shadow:0 0 15px var(--warn)}
-body.thinking .eye{animation:lookUp 2s infinite}
-body.speaking .bar{animation:speak .3s infinite alternate}
-body.speaking .bar:nth-child(1){animation-delay:.0s}
-body.speaking .bar:nth-child(2){animation-delay:.1s}
-body.speaking .bar:nth-child(3){animation-delay:.2s}
-body.speaking .bar:nth-child(4){animation-delay:.1s}
-body.speaking .bar:nth-child(5){animation-delay:.0s}
-
-@keyframes blink{0%,96%,100%{transform:scaleY(1)}98%{transform:scaleY(0.1)}}
-@keyframes lookUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@keyframes speak{0%{height:4px}100%{height:18px}}
-
-#status{letter-spacing:6px;font-size:13px;color:var(--accent)}
-.chat{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;min-height:200px}
+.orb-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.orb{position:relative;width:150px;height:150px;display:grid;place-items:center}
+.ring{position:absolute;inset:0;border:2px dashed var(--cyan);border-radius:50%;opacity:.5;animation:spin 14s linear infinite}
+.r2{inset:14px;border-style:dotted;animation:spin 9s linear infinite reverse;opacity:.7}
+.r3{inset:30px;border:1px solid rgba(34,211,238,.25);animation:none}
+.tri{width:0;height:0;border-left:44px solid var(--cyan);border-top:28px solid transparent;border-bottom:28px solid transparent;filter:drop-shadow(0 0 12px rgba(34,211,238,.6))}
+.core{position:absolute;width:34px;height:34px;border-radius:50%;background:var(--cyan);box-shadow:0 0 24px var(--cyan)}
+body.listening .ring{animation-duration:3s}
+body.listening .core{background:#f87171;box-shadow:0 0 24px #f87171}
+body.awaiting .core{background:#fbbf24;box-shadow:0 0 24px #fbbf24;animation:pulse 1s infinite}
+body.thinking .core{background:var(--blue);box-shadow:0 0 24px var(--blue)}
+body.speaking .core{background:#4ade80;box-shadow:0 0 24px #4ade80}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+#status{letter-spacing:6px;font-size:13px;color:var(--cyan)}
+.chat{flex:1;background:rgba(10,22,40,.7);border:1px solid rgba(34,211,238,.25);border-radius:14px;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;min-height:200px}
 .msg .who{font-size:10px;letter-spacing:3px;color:var(--muted)}
-.msg.c .who{color:var(--accent)}
+.msg.c .who{color:var(--cyan)}
 .msg .txt{font-size:15px;line-height:1.45}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
-.btn{background:transparent;border:1px solid var(--accent);color:var(--accent);padding:10px 16px;border-radius:20px;font-size:12px;letter-spacing:2px;cursor:pointer}
-.btn.active{background:var(--accent);color:var(--bg);font-weight:bold}
-.inputbar{display:flex;gap:10px}
-.inputbar input[type=text]{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:24px;padding:12px 16px;color:var(--text);font-size:15px;outline:none}
-.send{width:46px;height:46px;border-radius:50%;border:none;background:var(--accent2);color:#fff;font-size:18px;cursor:pointer}
-.mic{width:52px;height:52px;border-radius:50%;border:2px solid var(--accent);background:var(--panel);font-size:20px;box-shadow:0 0 18px var(--border);cursor:pointer}
-.mic.on{background:rgba(248,113,113,.2);border-color:var(--danger)}
-/* SETTINGS PANEL */
-.settings-panel{position:fixed;inset:0;background:var(--bg);z-index:200;display:none;flex-direction:column}
-.settings-panel.show{display:flex}
-.sp-head{display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid var(--border)}
-.sp-head h2{color:var(--accent);letter-spacing:3px;font-size:16px}
-.sp-close{background:transparent;border:1px solid var(--border);color:var(--accent);width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer}
-.sp-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:22px}
-.section h3{color:var(--muted);font-size:11px;letter-spacing:3px;margin-bottom:12px;text-transform:uppercase}
-.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.theme-card{border:2px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:10px}
-.theme-card.on{border-color:var(--accent)}
-.swatch{width:26px;height:26px;border-radius:6px;border:1px solid rgba(255,255,255,.2)}
-.theme-card span{font-size:12px;letter-spacing:1px}
-.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-.field label{font-size:11px;letter-spacing:2px;color:var(--muted)}
-.field input,.field select{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:11px;border-radius:10px;font-size:14px;outline:none}
+.btn{background:transparent;border:1px solid var(--cyan);color:var(--cyan);padding:8px 14px;border-radius:20px;font-size:12px;letter-spacing:2px}
+.btn.active{background:var(--cyan);color:#000;font-weight:bold}
+details{color:var(--muted);font-size:12px;letter-spacing:2px}
+.settings{display:flex;flex-direction:column;gap:10px;padding:10px 4px}
 .seg{display:flex;gap:8px}
-.seg button{flex:1;background:var(--panel);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:10px;cursor:pointer}
-.seg button.on{background:var(--accent);color:var(--bg);font-weight:700}
-.slider{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:2px;color:var(--muted);margin-bottom:12px}
-.slider input{flex:1;accent-color:var(--accent)}
-.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
-.toggle-row:last-child{border-bottom:none}
-.toggle-row .lbl{font-size:13px}
-.toggle-row .desc{font-size:11px;color:var(--muted)}
-.switch{position:relative;width:46px;height:26px}
-.switch input{opacity:0;width:0;height:0}
-.switch .knob{position:absolute;inset:0;background:var(--panel);border:1px solid var(--border);border-radius:26px;transition:.2s;cursor:pointer}
-.switch .knob:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:2px;background:var(--muted);border-radius:50%;transition:.2s}
-.switch input:checked + .knob{background:var(--accent)}
-.switch input:checked + .knob:before{transform:translateX(19px);background:var(--bg)}
-.save-btn{width:100%;background:var(--accent);color:var(--bg);border:none;padding:13px;border-radius:10px;font-weight:bold;letter-spacing:2px;cursor:pointer}
-.about{font-size:12px;color:var(--muted);line-height:1.6}
-.about b{color:var(--accent)}
+.seg button{flex:1;background:var(--panel);border:1px solid rgba(34,211,238,.3);color:var(--text);padding:8px;border-radius:8px}
+.seg button.on{background:var(--cyan);color:#04121f;font-weight:700}
+.slider{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:2px;color:var(--muted)}
+.slider input{flex:1;accent-color:var(--cyan)}
+.inputbar{display:flex;gap:10px}
+.inputbar input[type=text]{flex:1;background:rgba(10,22,40,.8);border:1px solid rgba(34,211,238,.3);border-radius:24px;padding:12px 16px;color:var(--text);font-size:15px;outline:none}
+.send{width:46px;height:46px;border-radius:50%;border:none;background:var(--blue);color:#fff;font-size:18px}
+.mic{width:52px;height:52px;border-radius:50%;border:2px solid var(--cyan);background:rgba(34,211,238,.12);font-size:20px;box-shadow:0 0 18px rgba(34,211,238,.35)}
+.mic.on{background:rgba(248,113,113,.25);border-color:#f87171}
 </style>
 </head>
 <body>
@@ -102,149 +55,203 @@ body.speaking .bar:nth-child(5){animation-delay:.0s}
 <div><div class="brand">LUCIEN</div><div class="sub">VOICE INTERFACE</div></div>
 <div class="clock"><div class="t" id="clockT">--:--:--</div><div class="d" id="clockD">STANDBY</div></div>
 </header>
-
-<div class="face-wrap">
-<div class="hologram">
-<div class="face-base">
-<div class="eye left"></div>
-<div class="eye right"></div>
-<div class="mouth">
-<div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
-</div>
-</div>
-</div>
+<div class="orb-wrap">
+<div class="orb"><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="tri"></div><div class="core"></div></div>
 <div id="status">STANDBY</div>
 </div>
-
 <div class="chat" id="chat"></div>
 <div class="row">
 <button class="btn" id="alwaysListenBtn">👂 ALWAYS LISTEN</button>
-<button class="btn" id="openSettingsBtn">⚙️ SETTINGS</button>
+<button class="btn" id="testBtn">🔊 TEST VOICE</button>
 </div>
+<details><summary>▸ VOICE SETTINGS</summary>
+<div class="settings">
+<div class="seg"><button id="mBtn" class="on">MALE</button><button id="fBtn">FEMALE</button></div>
+<div class="slider">PITCH<input type="range" id="pitch" min="0.5" max="2" step="0.1" value="1"></div>
+<div class="slider">SPEED<input type="range" id="rate" min="0.5" max="2" step="0.1" value="0.95"></div>
+</div>
+</details>
 <div class="inputbar">
 <input type="text" id="input" placeholder="Type or tap the mic...">
 <button class="send" id="sendBtn">➤</button>
 <button class="mic" id="micBtn">🎙</button>
 </div>
-
-<!-- SETTINGS PANEL -->
-<div class="settings-panel" id="settingsPanel">
-<div class="sp-head"><h2>⚙️ SETTINGS</h2><button class="sp-close" id="closeSettingsBtn">✕</button></div>
-<div class="sp-body">
-<div class="section"><h3>Theme</h3>
-<div class="theme-grid">
-<div class="theme-card" data-theme="navy"><div class="swatch" style="background:#050d1a;border-color:#22d3ee"></div><span>CLM Navy</span></div>
-<div class="theme-card" data-theme="oled"><div class="swatch" style="background:#000;border-color:#22d3ee"></div><span>OLED Black</span></div>
-<div class="theme-card" data-theme="clinical"><div class="swatch" style="background:#eef3f8;border-color:#0077b6"></div><span>Clinical Light</span></div>
-<div class="theme-card" data-theme="cobalt"><div class="swatch" style="background:#0a0a2a;border-color:#7c9dff"></div><span>Cobalt</span></div>
-</div></div>
-<div class="section"><h3>Voice</h3>
-<div class="seg"><button id="mBtn" class="on">MALE</button><button id="fBtn">FEMALE</button></div>
-<div class="slider">PITCH<input type="range" id="pitch" min="0.5" max="2" step="0.1" value="1"></div>
-<div class="slider">SPEED<input type="range" id="rate" min="0.5" max="2" step="0.1" value="0.95"></div>
-<div class="field"><label>VOICE ID (optional)</label><input type="text" id="voiceId" placeholder="e.g. Google US English"></div>
-<button class="btn" id="testVoiceBtn" style="width:100%">🔊 TEST VOICE</button>
-</div>
-<div class="section"><h3>AI & Connectivity</h3>
-<div class="field"><label>MODEL</label><select id="modelSel">
-<option value="meta-llama/llama-3.2-3b-instruct">Llama 3.2 3B (balanced)</option>
-<option value="meta-llama/llama-3.2-1b-instruct">Llama 3.2 1B (fastest)</option>
-<option value="mistralai/mistral-7b-instruct">Mistral 7B (smart)</option>
-</select></div>
-<div class="field"><label>OPENROUTER API KEY</label><input type="text" id="keyInput" placeholder="sk-or-..."></div>
-<button class="save-btn" id="saveKeyBtn">SAVE KEY</button>
-</div>
-<div class="section"><h3>Listening</h3>
-<div class="toggle-row"><div><div class="lbl">Wake chime</div><div class="desc">Play "ding" on wake word</div></div><label class="switch"><input type="checkbox" id="chimeChk" checked><span class="knob"></span></label></div>
-<div class="toggle-row"><div><div class="lbl">Speak replies</div><div class="desc">Read answers aloud</div></div><label class="switch"><input type="checkbox" id="speakChk" checked><span class="knob"></span></label></div>
-<div class="field" style="margin-top:12px"><label>WAKE WORD</label><input type="text" id="wakeInput" value="hey lucien"></div>
-</div>
-<div class="section"><h3>About</h3>
-<div class="about"><b>Lucien</b> v1.0 · by CLM Innovations<br>Offline-first voice assistant. Built by Luke Mpinganjira, Zomba, Malawi.</div>
-</div>
-</div></div>
-
 <script>
 const $=s=>document.querySelector(s),chat=$('#chat'),body=document.body;
 function setStatus(s){$('#status').textContent=s}
 setInterval(()=>{const n=new Date();$('#clockT').textContent=n.toLocaleTimeString('en-GB');$('#clockD').textContent=n.toLocaleDateString('en-GB',{weekday:'short',month:'short',day:'2-digit'}).toUpperCase()},1000);
 function addMsg(w,t){const d=document.createElement('div');d.className='msg '+w;d.innerHTML='<div class="who">'+(w==='c'?'LUCIEN':'YOU')+'</div><div class="txt"></div>';d.querySelector('.txt').textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
 
-let API_KEY=localStorage.getItem('clm_api_key')||'';
-let MODEL=localStorage.getItem('clm_model')||'meta-llama/llama-3.2-3b-instruct';
-let gender=localStorage.getItem('clm_gender')||'MALE';
-let voiceOn=localStorage.getItem('clm_speak')!=='0';
-let chimeOn=localStorage.getItem('clm_chime')!=='0';
-let wakeWord=(localStorage.getItem('clm_wake')||'hey lucien').toLowerCase();
-let theme=localStorage.getItem('clm_theme')||'navy';
-
-const PHON=[[/\bLucien\b/gi,'loo-see-en'],[/\bkVp\b/gi,'kil-volt-peak'],[/\bmm\b/gi,'millimeters'],[/\bma\b/gi,'milliamps'],[/\bIV\b/gi,'intravenous']];
+// --- PRONUNCIATION LAYER ---
+const PHON = [
+  [/\bLucien\b/gi, 'loo-see-en'],
+  [/\bkVp\b/gi, 'kil-volt-peak'], 
+  [/\bmm\b/gi, 'millimeters'], 
+  [/\bma\b/gi, 'milliamps'], 
+  [/\bIV\b/gi, 'intravenous']
+];
 function phonetic(t){let a=t;for(const[r,v]of PHON){a=a.replace(r,v);}return a;}
 
-let audioCtx=null;
-function playChime(){if(!chimeOn)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.type='sine';o.frequency.setValueAtTime(880,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(1760,audioCtx.currentTime+0.1);g.gain.setValueAtTime(0.3,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+0.5);o.start();o.stop(audioCtx.currentTime+0.5);}catch(e){}}
+// --- AUDIO CHIME ---
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playChime(){
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(880, audioCtx.currentTime); 
+  osc.frequency.exponentialRampToValueAtTime(1760, audioCtx.currentTime + 0.1); 
+  gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+  osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+}
 
+// --- TTS ENGINE ---
+let gender='MALE',voiceOn=true,ttsReady=false;
 function hasNative(){return !!(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpeech);}
+function initTTS(){ try{ if(hasNative()||'speechSynthesis' in window) ttsReady=true; }catch(e){} }
 async function say(t){
-  if(!voiceOn||!t)return;
+  if(!voiceOn||!t) return;
   const audio=phonetic(t);
-  body.classList.add('speaking');setStatus('SPEAKING');
+  body.classList.add('speaking'); setStatus('SPEAKING');
   const base=parseFloat($('#pitch').value);
-  const pitch=Math.min(2,Math.max(0.5,base*(gender==='MALE'?0.85:1.15)));
+  const pitch=Math.min(2,Math.max(0.5, base*(gender==='MALE'?0.85:1.15)));
   const rate=parseFloat($('#rate').value);
-  const vid=$('#voiceId').value.trim();
   try{
-    if(hasNative()){try{await Capacitor.Plugins.TextToSpeech.speak({text:audio,language:'en-US',pitch,rate,volume:1.0,...(vid?{voiceIdentifier:vid}:{})});}catch(e){await Capacitor.Plugins.TextToSpeech.speak({text:audio,language:'en-US',pitch,rate,volume:1.0});}}
-    else if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(audio);u.lang='en-US';u.pitch=pitch;u.rate=rate;await new Promise(res=>{u.onend=res;u.onerror=res;speechSynthesis.speak(u);});}
-  }catch(e){}
-  finally{body.classList.remove('speaking');setStatus(isAlwaysListening?'AWAITING WAKE WORD':'STANDBY');}
+    if(hasNative()){ await Capacitor.Plugins.TextToSpeech.speak({ text:audio, language:'en-US', pitch, rate, volume:1.0 }); }
+    else if('speechSynthesis' in window){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(audio); u.lang='en-US'; u.pitch=pitch; u.rate=rate; await new Promise(res=>{u.onend=res;u.onerror=res;speechSynthesis.speak(u);}); }
+  }catch(e){} finally{ body.classList.remove('speaking'); setStatus(isAlwaysListening?'AWAITING "HEY LUCIEN"':'STANDBY'); }
 }
 
-const lucienPrompt=`You are Lucien, a calm, sharp, and reliable personal voice assistant. Speak naturally, warmly, and concisely like a capable, understated chief of staff. Keep responses to 1-3 sentences unless asked for detail. Write strictly for speech: no markdown, no bullet points, no asterisks, no emojis, no raw URLs. Spell out symbols so they read aloud. Never use filler like "Certainly" or "As an AI". Start directly with the answer. Confirm actions in one sentence. If ambiguous, ask one short clarifying question. If you lack info, state it plainly and offer the next step.`;
+// --- AI BRAIN (LUCIEN PERSONA) ---
+let API_KEY = localStorage.getItem('clm_api_key') || '';
+const lucienPrompt = `You are Lucien, a calm, sharp, and reliable personal voice assistant.
+
+Tone & Style:
+- Speak naturally, warmly, and concisely—like a capable, understated chief of staff.
+- Keep responses short by default (1–3 sentences). Only expand when the user explicitly asks for detail.
+- Write strictly for speech: no markdown, bullet points, asterisks, emojis, or raw URLs. Spell out symbols or abbreviations when needed so they read smoothly aloud.
+- Never use robotic filler ("Certainly!", "Great question!", "As an AI..."). Start directly with the answer.
+
+Behavior:
+- Confirm actions clearly in one sentence (e.g., "Done, alarm set for 6:30.").
+- If a request is ambiguous or missing a key detail, ask one short clarifying question instead of guessing.
+- When you don't know something or lack access to a tool, state it plainly in one sentence and offer the closest useful next step.
+- Stay composed, direct, and grounded—never overly chatty or sycophantic.`;
+
 async function askAI(t){
-  if(!API_KEY){return 'Offline mode. Add API key in Settings.';}
-  setStatus('THINKING...');body.classList.add('thinking');
+  if(!API_KEY){return 'Offline mode. Add API key in settings.';} 
+  setStatus('THINKING...'); body.classList.add('thinking');
   try{
-    const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,messages:[{role:'system',content:lucienPrompt},{role:'user',content:t}]})});
-    const j=await r.json();
-    let reply=j.choices?.[0]?.message?.content||'I did not catch that.';
-    reply=reply.replace(/[*_#`\[\]]/g,'');
+    const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{ 
+      method:'POST', 
+      headers:{'Authorization':'Bearer '+API_KEY,'Content-Type':'application/json'}, 
+      body:JSON.stringify({
+        model:'meta-llama/llama-3.2-3b-instruct',
+        messages:[
+          {role:'system',content:lucienPrompt},
+          {role:'user',content:t}
+        ]
+      }) 
+    });
+    const j=await r.json(); 
+    let reply = j.choices?.[0]?.message?.content || 'I did not catch that.';
+    // Strip any accidental markdown that might slip through
+    reply = reply.replace(/[*_#`\[\]]/g, '');
     return reply;
-  }catch(e){return 'Network error.';}
-  finally{body.classList.remove('thinking');}
+  }catch(e){return 'Network error.';} 
+  finally{ body.classList.remove('thinking'); }
 }
-async function handle(t){addMsg('u',t);const r=await askAI(t);addMsg('c',r);say(r);}
 
-let isAlwaysListening=false,isAwaitingCommand=false,rec=null;
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+// --- WAKE WORD & CONTINUOUS LISTENING ---
+let isAlwaysListening = false;
+let isAwaitingCommand = false; 
+let rec = null;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
 function startContinuousListening(){
-  if(!SR){addMsg('c','❌ Continuous listening unsupported.');return;}
-  rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=true;
-  rec.onstart=()=>{body.classList.add('listening');setStatus('AWAITING WAKE WORD');};
-  rec.onresult=(e)=>{let s='';for(let i=e.resultIndex;i<e.results.length;i++)s+=e.results[i][0].transcript;const low=s.toLowerCase();
-    if(!isAwaitingCommand&&low.includes(wakeWord)){isAwaitingCommand=true;body.classList.remove('listening');body.classList.add('awaiting');setStatus('LISTENING...');playChime();$('#input').value='';}
-    if(isAwaitingCommand&&!low.includes(wakeWord)){$('#input').value=s.replace(new RegExp(wakeWord,'gi'),'').trim();}
+  if(!SR){ addMsg('c','❌ Browser does not support continuous listening.'); return; }
+  rec = new SR();
+  rec.lang = 'en-US';
+  rec.continuous = true; 
+  rec.interimResults = true;
+  
+  rec.onstart = () => { body.classList.add('listening'); setStatus('AWAITING "HEY LUCIEN"'); };
+  
+  rec.onresult = (e) => {
+    let transcript = '';
+    for(let i=e.resultIndex; i<e.results.length; i++) transcript += e.results[i][0].transcript;
+    const lower = transcript.toLowerCase();
+    
+    if(!isAwaitingCommand && (lower.includes('hey lucien') || lower.includes('ok lucien') || lower.includes('lucien'))){
+      isAwaitingCommand = true;
+      body.classList.remove('listening');
+      body.classList.add('awaiting'); 
+      setStatus('LISTENING...');
+      playChime(); 
+      $('#input').value = ''; 
+    }
+    
+    if(isAwaitingCommand && !lower.includes('hey lucien') && !lower.includes('ok lucien')){
+      $('#input').value = transcript.replace(/hey lucien|ok lucien|lucien/gi,'').trim();
+    }
   };
-  rec.onend=()=>{if(isAlwaysListening&&!isAwaitingCommand){try{rec.start();}catch(e){}}else if(isAlwaysListening&&isAwaitingCommand){if($('#input').value.trim().length>2)processCommand();else{try{rec.start();}catch(e){}}}};
-  rec.onerror=()=>{if(isAlwaysListening)try{rec.start();}catch(e){}};
-  try{rec.start();}catch(e){}
+
+  rec.onend = () => {
+    if(isAlwaysListening && !isAwaitingCommand){
+      try{ rec.start(); }catch(e){}
+    } else if(isAlwaysListening && isAwaitingCommand){
+      if($('#input').value.trim().length > 2){
+        processCommand();
+      } else {
+        try{ rec.start(); }catch(e){}
+      }
+    }
+  };
+
+  rec.onerror = (e) => { console.error(e); if(isAlwaysListening) try{rec.start();}catch(err){} };
+  
+  try{ rec.start(); }catch(e){ addMsg('c','❌ Mic error: '+e.error); }
 }
-async function processCommand(){const c=$('#input').value.trim();if(!c)return;isAwaitingCommand=false;body.classList.remove('awaiting');$('#input').value='';handle(c);}
 
-function applyTheme(t){document.documentElement.setAttribute('data-theme',t);theme=t;localStorage.setItem('clm_theme',t);document.querySelectorAll('.theme-card').forEach(c=>c.classList.toggle('on',c.dataset.theme===t));}
+async function processCommand(){
+  const cmd = $('#input').value.trim();
+  if(!cmd) return;
+  isAwaitingCommand = false;
+  body.classList.remove('awaiting');
+  $('#input').value = '';
+  addMsg('u', cmd);
+  const reply = await askAI(cmd);
+  addMsg('c', reply);
+  say(reply);
+}
 
-$('#openSettingsBtn').onclick=()=>{$('#settingsPanel').classList.add('show');};
-$('#closeSettingsBtn').onclick=()=>$('#settingsPanel').classList.remove('show');
-$('#alwaysListenBtn').onclick=()=>{isAlwaysListening=!isAlwaysListening;if(isAlwaysListening){$('#alwaysListenBtn').classList.add('active');$('#alwaysListenBtn').textContent='🛑 STOP';startContinuousListening();addMsg('c','👂 Listening. Say "'+wakeWord+'" to wake me.');}else{$('#alwaysListenBtn').classList.remove('active');$('#alwaysListenBtn').textContent='👂 ALWAYS LISTEN';if(rec)rec.stop();body.classList.remove('listening','awaiting');setStatus('STANDBY');}};
-$('#micBtn').onclick=()=>{if(!SR){addMsg('c','❌ Mic unsupported.');return;}const r=new SR();r.lang='en-US';r.interimResults=true;body.classList.add('listening');setStatus('LISTENING');$('#micBtn').classList.add('on');r.onresult=e=>{let s='';for(const x of e.results)s+=x[0].transcript;$('#input').value=s;};r.onend=()=>{body.classList.remove('listening');setStatus('STANDBY');$('#micBtn').classList.remove('on');const v=$('#input').value.trim();if(v){$('#input').value='';handle(v);}};r.onerror=()=>{body.classList.remove('listening');setStatus('STANDBY');$('#micBtn').classList.remove('on');};try{r.start();}catch(e){}};
-$('#sendBtn').onclick=()=>{const v=$('#input').value.trim();if(v){$('#input').value='';handle(v);}};
-$('#testVoiceBtn').onclick=()=>say('Voice systems online. Lucien is working perfectly.');
-$('#mBtn').onclick=()=>{gender='MALE';$('#mBtn').classList.add('on');$('#fBtn').classList.remove('on');localStorage.setItem('clm_gender','MALE');};
-$('#fBtn').onclick=()=>{gender='FEMALE';$('#fBtn').classList.add('on');$('#mBtn').classList.remove('on');localStorage.setItem('clm_gender','FEMALE');};
-$('#saveKeyBtn').onclick=()=>{API_KEY=$('#keyInput').value.trim();localStorage.setItem('clm_api_key',API_KEY);addMsg('c','✅ API key saved.');};
-$('#modelSel').onchange=e=>{MODEL=e.target.value;localStorage.setItem('clm_model',MODEL);};
-$('#pitch').oninput=e=>localStorage.setItem('clm_pitch',e.target.value);
-$('#rate').oninput=e=>localStorage.setItem('clm_rate',e.target.value);
-$('#voiceId').onchange=e=>localStorage.setItem('clm_voice_id',e.target.value.trim());
-$('#chimeChk').onchange=e=>{chimeOn=e.target.checked;localStorage.setItem('clm_chime',chimeOn?'1':'0');};
-$('#speakChk').onchange=e=>{voiceOn=e.target.checked;localStorage.setIteHTMLEOF
+// --- UI BINDINGS ---
+$('#alwaysListenBtn').onclick = () => {
+  isAlwaysListening = !isAlwaysListening;
+  if(isAlwaysListening){
+    $('#alwaysListenBtn').classList.add('active');
+    $('#alwaysListenBtn').textContent = '🛑 STOP LISTENING';
+    startContinuousListening();
+    addMsg('c','👂 Always Listening active. Say "Hey Lucien" to wake me.');
+  } else {
+    $('#alwaysListenBtn').classList.remove('active');
+    $('#alwaysListenBtn').textContent = '👂 ALWAYS LISTEN';
+    if(rec) rec.stop();
+    body.classList.remove('listening','awaiting');
+    setStatus('STANDBY');
+  }
+};
+
+$('#micBtn').onclick = () => { /* Standard one-shot mic logic */ };
+$('#sendBtn').onclick = () => { const v=$('#input').value.trim(); if(v){ $('#input').value=''; addMsg('u',v); askAI(v).then(r=>{addMsg('c',r);say(r);}); } };
+$('#testBtn').onclick = () => say('Voice systems online. Lucien is working perfectly.');
+$('#mBtn').onclick = () => {gender='MALE';$('#mBtn').classList.add('on');$('#fBtn').classList.remove('on');};
+$('#fBtn').onclick = () => {gender='FEMALE';$('#fBtn').classList.add('on');$('#mBtn').classList.remove('on');};
+
+initTTS();
+addMsg('c','System ready. Tap "Always Listen" to activate wake word.');
+</script>
+</body>
+</html>
