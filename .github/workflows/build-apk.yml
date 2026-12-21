@@ -12,6 +12,10 @@ jobs:
         with: { java-version: '21', distribution: 'temurin' }
       - uses: actions/setup-node@v4
         with: { node-version: '24' }
+      - name: Restore stable signing key
+        run: |
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
       - name: Ensure Android SDK
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
