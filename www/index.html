@@ -196,7 +196,7 @@ var engine=null, isLocalReady=false;
 var MODEL_ID="Llama-3.2-1B-Instruct-q4f16_1-MLC";
 var lucienPrompt='You are Lucien, a calm, sharp, and reliable personal voice assistant. Speak naturally, warmly, and concisely like a capable, understated chief of staff. Keep responses to 1-3 sentences unless asked for detail. Write strictly for speech: no markdown, no bullet points, no asterisks, no emojis, no raw URLs. Spell out symbols so they read aloud. Never use filler like Certainly or As an AI. Start directly with the answer.';
 function initLocalAI(){
-  if(!navigator.gpu){ addMsg('c','WebGPU not available on this device. Using Cloud fallback.'); setStatus('CLOUD MODE'); return; }
+  if(true /* local AI parked until server/device ready */){ addMsg('c','WebGPU not available on this device. Using Cloud fallback.'); setStatus('CLOUD MODE'); return; }
   addMsg('c','Loading local AI brain (first run downloads ~800MB; keep app open)...');
   var c=$('#dl-container'); if(c) c.style.display='block';
   import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm/+esm').then(function(mod){
