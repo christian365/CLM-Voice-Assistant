@@ -1,7 +1,5 @@
 name: Build CLM Voice APK
 on:
-  push:
-    branches: [ "main" ]
   workflow_dispatch:
 jobs:
   build:
