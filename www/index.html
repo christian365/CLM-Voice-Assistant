@@ -202,23 +202,15 @@ function initLocalAI(){
   import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm/+esm').then(function(mod){
     return mod.CreateMLCEngine(MODEL_ID,{initProgressCallback:function(rep){var p=Math.round(rep.progress*100);var b=$('#dl-bar-fill');var t=$('#dl-text');if(b)b.style.width=p+'%';if(t)t.textContent='Downloading AI Brain ('+p+'%)';setStatus('DOWNLOADING...');}});
   }).then(function(eng){engine=eng;isLocalReady=true;if(c)c.style.display='none';setStatus('LOCAL AI READY');addMsg('c','Local AI brain loaded. Now 100% offline.');}).catch(function(e){if(c)c.style.display='none';addMsg('c','Local AI failed: '+(e&&e.message||e)+'. Using Cloud fallback.');setStatus('CLOUD MODE');});
-}
-function askAI(t){return new Promise(function(resolve){
+                                                                                                                                                                             }function askAI(t){return new Promise(function(resolve){
   if(isLocalReady){
     setStatus('THINKING LOCALLY...');body.classList.add('thinking');
-    engine.chat.completions.create({
-      messages:[{role:'system',content:lucienPrompt},{role:'user',content:t}],
-      temperature:0.7, max_tokens:150
-    }).then(function(reply){
-      var text = reply.choices[0].message.content;
-      text=text.replace(/[*_#`\[\]]/g,'');
-      resolve(text);
-    }).catch(function(e){resolve('Local AI error: '+e.message)})
-    .finally(function(){body.classList.remove('thinking')});
+    engine.chat.completions.create({messages:[{role:'system',content:lucienPrompt},{role:'user',content:t}],temperature:0.7,max_tokens:150}).then(function(reply){var text=reply.choices[0].message.content;text=text.replace(/[*_#`\[\]]/g,'');resolve(text)}).catch(function(e){resolve('Local AI error: '+e.message)}).finally(function(){body.classList.remove('thinking')});
   } else {
+    setStatus('DEBUG: API_KEY='+API_KEY.substring(0,10)+'...');
     if(!API_KEY){resolve('Offline mode. Add API key in Settings.');return}
     setStatus('THINKING...');body.classList.add('thinking');
-    fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:'meta-llama/llama-3.2-3b-instruct',messages:[{role:'system',content:lucienPrompt},{role:'user',content:t}]})}).then(function(r){return r.json()}).then(function(j){var reply=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'I did not catch that.';reply=reply.replace(/[*_#`\[\]]/g,'');resolve(reply)}).catch(function(){resolve('Network error.')}).finally(function(){body.classList.remove('thinking')})
+    fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:'meta-llama/llama-3.2-3b-instruct:free',messages:[{role:'system',content:lucienPrompt},{role:'user',content:t}]})}).then(function(r){return r.json().then(function(j){return {ok:r.ok,status:r.status,body:j}})}).then(function(res){var j=res.body;console.log('OpenRouter response:',JSON.stringify(j));if(!res.ok||!j.choices||!j.choices[0]){var msg=(j.error&&j.error.message)||('HTTP '+res.status);resolve('AI error: '+msg);return}var reply=j.choices[0].message.content;reply=reply.replace(/[*_#`\[\]]/g,'');resolve(reply)}).catch(function(e){resolve('Network error: '+e.message)}).finally(function(){body.classList.remove('thinking')});
   }
 })}
 function handle(t){addMsg('u',t);askAI(t).then(function(r){addMsg('c',r);say(r)})}
